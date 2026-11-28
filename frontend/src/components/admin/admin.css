@@ -166,3 +166,7 @@
   .ac-shimmer { animation: none !important; }
   .ac-shine::after { display: none; }
 }
+
+/* Command Center activity strip: pause the marquee while it is being read. */
+.ac-marquee:hover ul,
+.ac-marquee:focus-within ul { animation-play-state: paused; }

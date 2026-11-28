@@ -68,11 +68,22 @@ const SETTINGS = {
   app_base_url: "https://www.example.org", api_base_url: "https://api.example.org", dedicated_signing_secret: true, postal_address_configured: false, pending_sync: 0,
 };
 
+const CONTACTS = [
+  { id: 1, full_name: "Asha Client", email: "asha@example.org", service: "AI Agent build", inquiry_type: "hiring", notification_status: "sent", country: "India", created_at: "2026-11-01T10:00:00Z", status: "new", message: "We need an agent for support tickets." },
+  { id: 2, full_name: "Ravi Partner", email: "ravi@example.org", service: "RAG search", inquiry_type: "collaboration", notification_status: "failed", country: "India", created_at: "2026-10-30T10:00:00Z", status: "replied", message: "Docs search." },
+];
+const DAILY = Array.from({ length: 14 }, (_, i) => ({ date: `2026-11-${String(i + 1).padStart(2, "0")}`, views: 10 + i, visitors: 4 + (i % 5) }));
+const SUMMARY = { total_views: 10, unique_visitors: 4, conversion_rate: 2, countries: [{ label: "India", count: 8 }, { label: "Germany", count: 2 }], browsers: [], devices: [], daily: DAILY };
+const SECURITY = { device_lock: true, totp_enabled: false, enrollment_open: true, session_hours: 8, devices: [] };
+
 function mockApi(overrides = {}) {
   adminGet.mockImplementation(async (url, params) => {
     for (const [prefix, value] of Object.entries(overrides)) {
       if (url.startsWith(prefix)) return typeof value === "function" ? value(url, params) : value;
     }
+    if (url === "/admin/contacts") return params?.status_filter === "new" ? { contacts: [CONTACTS[0]], total: 1 } : { contacts: CONTACTS, total: 2 };
+    if (url === "/analytics/summary") return SUMMARY;
+    if (url === "/auth/devices") return SECURITY;
     if (url === "/admin/newsletter/overview") return OVERVIEW;
     if (url === "/admin/newsletter/analytics") return ANALYTICS;
     if (url === "/admin/newsletter/settings") return SETTINGS;
@@ -91,6 +102,7 @@ function mockApi(overrides = {}) {
   api.get.mockImplementation(async (url) => {
     if (url === "/admin/contacts") return { data: { contacts: [{ id: 1, full_name: "Asha Client", service: "AI Agent", inquiry_type: "hiring", notification_status: "sent", country: "India", created_at: "2026-11-01T10:00:00Z", status: "new" }], total: 1 } };
     if (url === "/analytics/summary") return { data: { total_views: 10, unique_visitors: 4, conversion_rate: 2, countries: [], browsers: [], devices: [] } };
+    if (url === "/health") return { data: { status: "ok", database: "connected" } };
     throw new Error(`Unmocked api.get ${url}`);
   });
 }
@@ -110,20 +122,20 @@ beforeEach(() => {
 });
 
 describe("sidebar navigation", () => {
-  it("shows Inquiries, Site Analytics and the Newsletter group with all seven sections", async () => {
+  it("lands on the Command Center and lists every section", async () => {
     renderAt();
-    await heading("Inquiries");
+    await heading(/Meet/);
     const nav = sidebar();
     expect(nav.getByText("Control Console")).toBeInTheDocument();
-    for (const label of ["Inquiries", "Site Analytics", "Newsletter Overview", "Subscribers", "Campaigns", "Create Newsletter", "Case Studies", "Email Analytics", "Newsletter Settings"]) {
+    for (const label of ["Command Center", "Inquiries", "Site Analytics", "Newsletter Overview", "Subscribers", "Campaigns", "Create Newsletter", "Case Studies", "Email Analytics", "Newsletter Settings"]) {
       expect(nav.getByRole("button", { name: label })).toBeInTheDocument();
     }
-    expect(nav.getByRole("button", { name: "Inquiries" })).toHaveAttribute("aria-current", "page");
+    expect(nav.getByRole("button", { name: "Command Center" })).toHaveAttribute("aria-current", "page");
   });
 
   it("opens every newsletter section, marks it active and keeps it in the URL", async () => {
     const user = userEvent.setup();
-    renderAt();
+    renderAt("#submissions");
     await heading("Inquiries");
     const sections = [
       ["Newsletter Overview", "#newsletter"],
@@ -148,10 +160,10 @@ describe("sidebar navigation", () => {
     expect(adminGet).toHaveBeenCalledWith("/admin/newsletter/subscribers", expect.objectContaining({ page: 1 }));
   });
 
-  it("falls back to Inquiries for an unknown hash and follows Back/Forward", async () => {
+  it("falls back to the Command Center for an unknown hash and follows Back/Forward", async () => {
     const user = userEvent.setup();
     renderAt("#not-a-section");
-    await heading("Inquiries");
+    await heading(/Meet/);
     await user.click(sidebar().getByRole("button", { name: "Subscribers" }));
     await heading("Subscribers");
     window.history.replaceState(null, "", "/admin#settings");
@@ -161,7 +173,7 @@ describe("sidebar navigation", () => {
 
   it("collapses and expands the Newsletter group, but never hides the active section", async () => {
     const user = userEvent.setup();
-    renderAt();
+    renderAt("#submissions");
     await heading("Inquiries");
     const toggle = sidebar().getByRole("button", { name: "Newsletter" });
     expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -177,7 +189,7 @@ describe("sidebar navigation", () => {
 
   it("collapses the desktop sidebar to icons and remembers it", async () => {
     const user = userEvent.setup();
-    renderAt();
+    renderAt("#submissions");
     await heading("Inquiries");
     await user.click(sidebar().getByRole("button", { name: "Collapse sidebar" }));
     expect(sidebar().getByRole("button", { name: "Expand sidebar" })).toBeInTheDocument();
@@ -187,7 +199,7 @@ describe("sidebar navigation", () => {
 
   it("works as a drawer on mobile: opens, navigates, then closes", async () => {
     const user = userEvent.setup();
-    renderAt();
+    renderAt("#submissions");
     await heading("Inquiries");
     expect(screen.queryByRole("dialog", { name: "Navigation" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Open navigation" }));
@@ -204,12 +216,69 @@ describe("sidebar navigation", () => {
 
   it("keeps the existing Inquiries and Site Analytics sections working", async () => {
     const user = userEvent.setup();
-    renderAt();
+    renderAt("#submissions");
     expect(await screen.findByText("Asha Client")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Send test email/ })).toBeInTheDocument();
     await user.click(sidebar().getByRole("button", { name: "Site Analytics" }));
     await heading("Site Analytics");
     expect(await screen.findByText("Traffic by Country")).toBeInTheDocument();
+  });
+});
+
+describe("command center", () => {
+  it("shows live numbers, honest gaps and what needs attention", async () => {
+    renderAt();
+    await heading(/Meet/);
+    const card = (label) => screen.getAllByText(label).map((el) => el.closest("[data-kpi]")).find(Boolean);
+    await waitFor(() => expect(within(card("Active subscribers")).getByText("7")).toBeInTheDocument());
+    expect(within(card("New inquiries")).getByText("1")).toBeInTheDocument();
+    expect(within(card("New inquiries")).getByText("2 all time")).toBeInTheDocument();
+    expect(within(card("Open rate")).getByText("—")).toBeInTheDocument();
+    expect(within(card("Open rate")).getByText("not reported yet")).toBeInTheDocument();
+    expect(screen.getByText("No score yet")).toBeInTheDocument();
+
+    for (const item of ["Reply to 1 new inquiry", "1 inquiry alert failed to send", "2 newsletter drafts in progress", "2 subscribers waiting to sync", "Device enrollment code is still active", "Two-factor sign-in is off"]) {
+      expect(screen.getByRole("button", { name: new RegExp(item) })).toBeInTheDocument();
+    }
+    expect(screen.getByRole("img", { name: /portfolio API \(online\).*database \(connected\)/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Visitors by country.*India 80%/ })).toBeInTheDocument();
+    expect(screen.getByText("November update")).toBeInTheDocument();
+    // the activity strip never shows subscriber email addresses
+    expect(screen.queryByText(/reader@example\.org/)).not.toBeInTheDocument();
+  });
+
+  it("switches the traffic range between 7 and 14 days", async () => {
+    const user = userEvent.setup();
+    renderAt();
+    const seven = await screen.findByRole("button", { name: "7 days" });
+    expect(seven).toHaveAttribute("aria-pressed", "true");
+    expect(await screen.findByRole("img", { name: /last 7 days/ })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "14 days" }));
+    expect(screen.getByRole("button", { name: "14 days" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("img", { name: /last 14 days/ })).toBeInTheDocument();
+  });
+
+  it("opens an inquiry in the side panel and updates its status", async () => {
+    const { adminPatch } = await import("../../../lib/adminApi");
+    adminPatch.mockResolvedValue({ id: 1, status: "replied" });
+    const user = userEvent.setup();
+    renderAt();
+    await user.click(await screen.findByRole("button", { name: /AI Agent build/ }));
+    const panel = await screen.findByRole("dialog", { name: "Inquiry from Asha Client" });
+    expect(within(panel).getByText("We need an agent for support tickets.")).toBeInTheDocument();
+    await user.selectOptions(within(panel).getByRole("combobox"), "replied");
+    await waitFor(() => expect(adminPatch).toHaveBeenCalledWith("/admin/contacts/1", { status: "replied" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: /Reply to 1 new inquiry/ })).not.toBeInTheDocument());
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: /Inquiry from/ })).not.toBeInTheDocument());
+  });
+
+  it("navigates from an attention item to the right section", async () => {
+    const user = userEvent.setup();
+    renderAt();
+    await user.click(await screen.findByRole("button", { name: /subscribers waiting to sync/ }));
+    await heading("Subscribers");
+    expect(window.location.hash).toBe("#subscribers");
   });
 });
 

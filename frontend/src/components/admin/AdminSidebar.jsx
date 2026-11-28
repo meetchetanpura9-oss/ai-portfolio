@@ -5,7 +5,7 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, ChevronDown, ChevronsLeft, ChevronsRight, LogOut, Mail, Menu, X } from "lucide-react";
-import { CONTACT_ITEMS, NEWSLETTER_ITEMS, SYSTEM_ITEMS, isNewsletterSection } from "./sections";
+import { COMMAND_ITEM, CONTACT_ITEMS, NEWSLETTER_ITEMS, SYSTEM_ITEMS, isNewsletterSection } from "./sections";
 import ThemeToggle from "../ui/ThemeToggle";
 import { Monogram } from "./ui";
 import { EASE } from "./motionPresets";
@@ -73,7 +73,7 @@ function SidebarBody({ active, onSelect, compact, groupOpen, onToggleGroup, admi
         className={`min-h-0 flex-1 space-y-1 overflow-y-auto py-4 ${compact ? "px-2" : "px-3"}`}
       >
         {!compact && <p className="px-3 pb-1.5 font-mono text-[10px] lowercase tracking-[0.16em] text-subtle/80">// site</p>}
-        {CONTACT_ITEMS.map((item) => (
+        {[COMMAND_ITEM, ...CONTACT_ITEMS].map((item) => (
           <NavButton key={item.id} item={item} active={active === item.id} compact={compact} onSelect={onSelect} pillId={pillId} />
         ))}
 

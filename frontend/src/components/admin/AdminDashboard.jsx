@@ -31,13 +31,14 @@ import { RevealHeading, SectionTransition, Stagger } from "./motion";
 import { EASE } from "./motionPresets";
 import "./admin.css";
 import AdminSidebar from "./AdminSidebar";
-import { ALL_SECTIONS, CONTACT_ITEMS, isNewsletterSection } from "./sections";
+import CommandCenter from "./command/CommandCenter";
+import { ALL_SECTIONS, CONTACT_ITEMS, DEFAULT_SECTION, isNewsletterSection } from "./sections";
 
 const CONTACT_TABS = CONTACT_ITEMS;
 const ALL_TABS = ALL_SECTIONS.map((t) => t.id);
 const tabFromHash = () => {
   const fromHash = window.location.hash.slice(1);
-  return ALL_TABS.includes(fromHash) ? fromHash : "submissions";
+  return ALL_TABS.includes(fromHash) ? fromHash : DEFAULT_SECTION;
 };
 /** Small per-browser UI preferences (never anything sensitive). */
 const readPref = (key, fallback) => {
@@ -331,7 +332,8 @@ export default function AdminDashboard() {
       </div>
       <main className="relative mx-auto max-w-7xl px-4 pb-16 pt-20 sm:px-6 lg:px-8 lg:pt-10">
 
-        {/* Section header */}
+        {/* Section header (the Command Center has its own hero instead) */}
+        {activeTab !== DEFAULT_SECTION && (
         <header className="flex flex-col gap-5 border-b border-line/70 pb-7 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0">
             <motion.p
@@ -373,6 +375,7 @@ export default function AdminDashboard() {
             <ThemeToggle className="hidden lg:inline-flex" />
           </div>
         </header>
+        )}
 
         {/* Site highlights */}
         {analytics && isContactTab && (
@@ -417,7 +420,9 @@ export default function AdminDashboard() {
 
         {/* Section content */}
         <SectionTransition id={activeTab}>
-        {activeTab === "newsletter" ? (
+        {activeTab === DEFAULT_SECTION ? (
+          <CommandCenter onNavigate={setActiveTab} />
+        ) : activeTab === "newsletter" ? (
           <OverviewPanel onNavigate={setActiveTab} />
         ) : activeTab === "subscribers" ? (
           <SubscribersPanel />
