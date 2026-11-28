@@ -28,6 +28,7 @@ vi.mock("../../../lib/adminApi", () => ({
 import { api } from "../../../lib/api";
 import { adminGet, adminPost } from "../../../lib/adminApi";
 import AdminDashboard from "../AdminDashboard";
+import { ThemeProvider } from "../../../context/ThemeContext";
 
 const OVERVIEW = {
   subscribers: { total: 12, active: 7, pending: 3, unsubscribed: 1, suppressed: 1 },
@@ -98,7 +99,7 @@ const sidebar = () => within(screen.getByTestId("desktop-sidebar"));
 const heading = (name) => screen.findByRole("heading", { level: 1, name });
 function renderAt(hash = "") {
   window.history.replaceState(null, "", `/admin${hash}`);
-  return render(<AdminDashboard />);
+  return render(<ThemeProvider><AdminDashboard /></ThemeProvider>);
 }
 
 beforeEach(() => {
@@ -217,7 +218,7 @@ describe("newsletter overview", () => {
     renderAt("#newsletter");
     await heading("Newsletter Overview");
     expect(await screen.findByText("reader@example.org")).toBeInTheDocument();
-    const card = (label) => screen.getAllByText(label).map((el) => el.closest("div.rounded-2xl")).find(Boolean);
+    const card = (label) => screen.getAllByText(label).map((el) => el.closest("[data-kpi]")).find(Boolean);
     expect(within(card("Suppressed")).getByText("1")).toBeInTheDocument();
     expect(within(card("Delivery rate")).getByText("—")).toBeInTheDocument();
     expect(within(card("Open rate")).getByText("—")).toBeInTheDocument();

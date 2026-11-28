@@ -7,22 +7,22 @@ import { Button, Notice, Panel, SkeletonRows } from "./ui";
 
 function Check({ ok, optional, label, children }) {
   const Icon = ok ? CheckCircle2 : CircleAlert;
-  const tone = ok ? "text-emerald-400" : optional ? "text-gray-500" : "text-amber-400";
+  const tone = ok ? "text-brand-emerald" : optional ? "text-subtle" : "text-brand-amber";
   return (
     <li className="flex items-start gap-3 px-5 py-3.5">
       <Icon size={17} className={`mt-0.5 shrink-0 ${tone}`} aria-hidden />
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-white">
+        <p className="text-sm font-semibold text-ink">
           {label}
-          {optional && !ok && <span className="ml-2 text-[10px] font-bold uppercase tracking-wider text-gray-500">optional</span>}
+          {optional && !ok && <span className="ml-2 text-[10px] font-bold uppercase tracking-wider text-subtle">optional</span>}
         </p>
-        <div className="mt-0.5 break-words text-xs leading-relaxed text-gray-500">{children}</div>
+        <div className="mt-0.5 break-words text-xs leading-relaxed text-subtle">{children}</div>
       </div>
     </li>
   );
 }
 
-const code = "rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-gray-200";
+const code = "rounded bg-line px-1.5 py-0.5 font-mono text-[11px] text-ink";
 
 /** Read-only view of the server's newsletter configuration. Secrets are never returned. */
 export default function SettingsPanel() {
@@ -77,7 +77,7 @@ export default function SettingsPanel() {
         {!cfg ? (
           <SkeletonRows rows={6} columns={2} />
         ) : (
-          <ul className="divide-y divide-white/5">
+          <ul className="divide-y divide-line/70">
             <Check ok={cfg.resend_configured} label="Resend API key">
               {cfg.resend_configured ? (
                 <>
@@ -136,7 +136,7 @@ export default function SettingsPanel() {
                 : "Off — new signups become active immediately. Turning NEWSLETTER_DOUBLE_OPT_IN on is strongly recommended."}
             </Check>
             <Check ok label="Confirmation email">
-              Links expire after <strong className="text-gray-300">{cfg.confirmation_hours} hours</strong>. Pending subscribers can be sent a new link from the Subscribers page. The welcome email is sent once, after confirmation.
+              Links expire after <strong className="text-ink/80">{cfg.confirmation_hours} hours</strong>. Pending subscribers can be sent a new link from the Subscribers page. The welcome email is sent once, after confirmation.
             </Check>
             <Check ok={cfg.dedicated_signing_secret} optional label="Dedicated link-signing secret">
               {cfg.dedicated_signing_secret ? "Confirmation and unsubscribe links use their own secret." : (
@@ -168,8 +168,8 @@ export default function SettingsPanel() {
       {cfg && (
         <Panel title="Resend sync" description="Subscriber changes are pushed to Resend automatically; this retries anything that failed.">
           <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-gray-300">
-              <strong className="tabular-nums text-white">{cfg.pending_sync}</strong> subscriber change{cfg.pending_sync === 1 ? "" : "s"} waiting to sync.
+            <p className="text-sm text-ink/80">
+              <strong className="tabular-nums text-ink">{cfg.pending_sync}</strong> subscriber change{cfg.pending_sync === 1 ? "" : "s"} waiting to sync.
             </p>
             <Button icon={UploadCloud} onClick={sync} loading={syncing} disabled={!cfg.resend_configured || cfg.pending_sync === 0}>
               Sync now

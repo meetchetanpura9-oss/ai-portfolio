@@ -1,0 +1,168 @@
+/**
+ * Admin console motion layer — the portfolio's "Neural Intelligence Studio" effects
+ * (orbiting light borders, cursor spotlight, ambient aurora, shimmer) scoped to the console.
+ * Colours come only from the theme tokens, so everything follows light / dark.
+ */
+
+@property --ac-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes ac-orbit {
+  to { --ac-angle: 360deg; }
+}
+@keyframes ac-shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+@keyframes ac-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(4%, -6%, 0) scale(1.08); }
+  66% { transform: translate3d(-5%, 4%, 0) scale(0.96); }
+}
+@keyframes ac-orbit-dot {
+  to { transform: rotate(360deg); }
+}
+@keyframes ac-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(2.4); opacity: 0; }
+}
+
+/* ---- Cards: cursor-follow spotlight + light that orbits the border on hover ---- */
+.ac-card {
+  --tone: var(--brand-blue);
+  position: relative;
+  isolation: isolate;
+}
+.ac-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--tone) 9%, transparent), transparent 55%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.ac-card:hover::after { opacity: 1; }
+
+.ac-orbit::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--ac-angle), transparent 0 62%, var(--tone) 80%, var(--brand-cyan) 90%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  animation: ac-orbit 3.4s linear infinite paused;
+  pointer-events: none;
+}
+.ac-orbit:hover::before,
+.ac-orbit:focus-within::before {
+  opacity: 1;
+  animation-play-state: running;
+}
+/* Always-on variant (sign-in card) */
+.ac-orbit-live::before {
+  opacity: 0.9;
+  animation-play-state: running;
+  animation-duration: 6s;
+}
+
+/* ---- Primary buttons: light sweep on hover ---- */
+.ac-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.ac-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.ac-shine:hover::after { transform: translateX(120%); }
+
+/* ---- Loading shimmer (replaces pulse) ---- */
+.ac-shimmer {
+  background: linear-gradient(90deg, var(--line) 0%, color-mix(in srgb, var(--line) 35%, var(--surface)) 50%, var(--line) 100%);
+  background-size: 200% 100%;
+  animation: ac-shimmer 1.4s ease-in-out infinite;
+}
+
+/* ---- Ambient aurora behind the page header ---- */
+.ac-aurora {
+  position: absolute;
+  inset: -20% -10% auto;
+  height: 340px;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent);
+}
+.ac-aurora > span {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  animation: ac-drift 22s ease-in-out infinite;
+}
+.ac-aurora > span:nth-child(1) { left: 8%; top: 10%; width: 38%; height: 70%; background: color-mix(in srgb, var(--brand-blue) 14%, transparent); }
+.ac-aurora > span:nth-child(2) { left: 42%; top: 0; width: 30%; height: 60%; background: color-mix(in srgb, var(--brand-violet) 12%, transparent); animation-delay: -7s; }
+.ac-aurora > span:nth-child(3) { right: 6%; top: 22%; width: 28%; height: 55%; background: color-mix(in srgb, var(--brand-cyan) 11%, transparent); animation-delay: -14s; }
+
+/* Neural canvas band fades out downwards */
+.ac-fade-down {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+}
+
+/* ---- Empty states: a dot orbiting the icon ---- */
+.ac-orbit-ring {
+  position: absolute;
+  inset: -7px;
+  border-radius: 1.2rem;
+  border: 1px dashed color-mix(in srgb, var(--brand-blue) 30%, var(--line));
+  animation: ac-orbit-dot 14s linear infinite;
+}
+.ac-orbit-ring::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--brand-cyan);
+  box-shadow: 0 0 10px var(--brand-cyan);
+}
+
+/* ---- Live status dot ---- */
+.ac-ping { position: relative; }
+.ac-ping::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: ac-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-orbit::before,
+  .ac-orbit-live::before,
+  .ac-aurora > span,
+  .ac-orbit-ring,
+  .ac-ping::after,
+  .ac-shimmer { animation: none !important; }
+  .ac-shine::after { display: none; }
+}

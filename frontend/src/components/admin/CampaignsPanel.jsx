@@ -91,44 +91,44 @@ function SendDialog({ campaign, initialMode = "now", onClose, onDone }) {
             </Notice>
           )}
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Recipients</p>
-              <p className="mt-1 text-2xl font-black tabular-nums text-white">{n.toLocaleString()}</p>
-              <p className="mt-1 text-[11px] text-gray-500">Active, confirmed subscribers. Pending, unsubscribed and suppressed contacts are excluded.</p>
+            <div className="rounded-xl border border-line bg-surface p-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-subtle">Recipients</p>
+              <p className="mt-1 text-2xl font-black tabular-nums text-ink">{n.toLocaleString()}</p>
+              <p className="mt-1 text-[11px] text-subtle">Active, confirmed subscribers. Pending, unsubscribed and suppressed contacts are excluded.</p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Subject</p>
-              <p className="mt-1 break-words text-sm font-semibold text-white">{check.subject || "—"}</p>
+            <div className="rounded-xl border border-line bg-surface p-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-subtle">Subject</p>
+              <p className="mt-1 break-words text-sm font-semibold text-ink">{check.subject || "—"}</p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Resend sync</p>
-              <p className={`mt-1 text-sm font-semibold ${check.pending_sync ? "text-amber-300" : "text-emerald-300"}`}>{check.pending_sync ? `${check.pending_sync} change${check.pending_sync === 1 ? "" : "s"} pending` : "Up to date"}</p>
-              <p className="mt-1 text-[11px] text-gray-500">{check.pending_sync ? "Synced automatically before sending. If that fails, nothing is sent." : "Resend has every confirmation and unsubscribe."}</p>
+            <div className="rounded-xl border border-line bg-surface p-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-subtle">Resend sync</p>
+              <p className={`mt-1 text-sm font-semibold ${check.pending_sync ? "text-brand-amber" : "text-brand-emerald"}`}>{check.pending_sync ? `${check.pending_sync} change${check.pending_sync === 1 ? "" : "s"} pending` : "Up to date"}</p>
+              <p className="mt-1 text-[11px] text-subtle">{check.pending_sync ? "Synced automatically before sending. If that fails, nothing is sent." : "Resend has every confirmation and unsubscribe."}</p>
             </div>
           </div>
 
           <EmailPreview html={check.html} className="h-[340px]" />
 
           <fieldset className="space-y-2">
-            <legend className="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-400">Delivery</legend>
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm text-gray-200">
-              <input type="radio" name="send-mode" checked={mode === "now"} onChange={() => setMode("now")} className="accent-violet-500" />
+            <legend className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted">Delivery</legend>
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink">
+              <input type="radio" name="send-mode" checked={mode === "now"} onChange={() => setMode("now")} className="accent-brand-blue" />
               Send immediately
             </label>
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm text-gray-200">
-              <input type="radio" name="send-mode" checked={mode === "later"} onChange={() => setMode("later")} className="accent-violet-500" />
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink">
+              <input type="radio" name="send-mode" checked={mode === "later"} onChange={() => setMode("later")} className="accent-brand-blue" />
               Schedule for later
             </label>
             {mode === "later" && (
               <div className="pl-6">
                 <TextInput type="datetime-local" value={when} min={minWhen} onChange={(e) => setWhen(e.target.value)} aria-label="Send date and time" className="max-w-xs" />
-                <p className="mt-1 text-[11px] text-gray-500">Your local time. Scheduled campaigns can be cancelled until they start sending.</p>
+                <p className="mt-1 text-[11px] text-subtle">Your local time. Scheduled campaigns can be cancelled until they start sending.</p>
               </div>
             )}
           </fieldset>
 
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-sm text-gray-200">
-            <input type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} className="mt-0.5 accent-violet-500" />
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-line bg-surface p-3.5 text-sm text-ink">
+            <input type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} className="mt-0.5 accent-brand-blue" />
             <span>
               I have reviewed the subject and preview, and I want to {mode === "now" ? "send" : "schedule"} this email to <strong>{n}</strong> real subscriber{n === 1 ? "" : "s"}. A sent email cannot be recalled.
             </span>
@@ -305,7 +305,7 @@ function CampaignEditor({ campaignId, onClose, onSaved }) {
         footer={
           editable ? (
             <>
-              <span className="mr-auto text-[11px] text-gray-500">{dirty ? "Unsaved changes" : meta ? "All changes saved" : ""}</span>
+              <span className="mr-auto text-[11px] text-subtle">{dirty ? "Unsaved changes" : meta ? "All changes saved" : ""}</span>
               <Button icon={Eye} onClick={() => setShowPreview((v) => !v)} className="lg:hidden">
                 {showPreview ? "Editor" : "Preview"}
               </Button>
@@ -348,11 +348,11 @@ function CampaignEditor({ campaignId, onClose, onSaved }) {
                 <TextInput value={form.preview_text} onChange={set("preview_text")} maxLength={200} disabled={!editable} />
               </Field>
               <div>
-                <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-gray-400">Content (Markdown)</span>
+                <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-muted">Content (Markdown)</span>
                 {editable && (
                   <div className="mb-2 flex flex-wrap gap-1.5">
                     {tools.map(({ icon: Icon, label, run }) => (
-                      <button key={label} type="button" onClick={() => run()} title={label} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[11px] font-semibold text-gray-300 hover:border-violet-500/40 hover:text-white">
+                      <button key={label} type="button" onClick={() => run()} title={label} className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-[11px] font-semibold text-ink/80 hover:border-brand-blue/40 hover:text-ink">
                         <Icon size={13} aria-hidden />
                         {label}
                       </button>
@@ -361,20 +361,20 @@ function CampaignEditor({ campaignId, onClose, onSaved }) {
                   </div>
                 )}
                 <TextArea ref={textarea} mono rows={18} value={form.content} onChange={set("content")} disabled={!editable} aria-label="Email content in Markdown" spellCheck />
-                <p className="mt-1 text-[11px] text-gray-500">
+                <p className="mt-1 text-[11px] text-subtle">
                   {busy === "upload" ? "Uploading image…" : "An unsubscribe link is added to the footer of every campaign automatically."}
                 </p>
               </div>
             </div>
             <div className={`${showPreview ? "" : "hidden lg:block"}`}>
               <div className="mb-1.5 flex items-center justify-between gap-3">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Email preview</span>
-                <div role="group" aria-label="Preview size" className="flex rounded-lg border border-white/10 p-0.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-muted">Email preview</span>
+                <div role="group" aria-label="Preview size" className="flex rounded-lg border border-line p-0.5">
                   {[
                     ["desktop", Monitor, "Desktop"],
                     ["mobile", Smartphone, "Mobile"],
                   ].map(([id, Icon, label]) => (
-                    <button key={id} type="button" onClick={() => setDevice(id)} aria-pressed={device === id} className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors ${device === id ? "bg-white/10 text-white" : "text-gray-500 hover:text-gray-200"}`}>
+                    <button key={id} type="button" onClick={() => setDevice(id)} aria-pressed={device === id} className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors ${device === id ? "bg-line text-ink" : "text-subtle hover:text-ink"}`}>
                       <Icon size={13} aria-hidden />
                       {label}
                     </button>
@@ -384,7 +384,7 @@ function CampaignEditor({ campaignId, onClose, onSaved }) {
               <div className={`mx-auto transition-[max-width] duration-200 ${device === "mobile" ? "max-w-[390px]" : "max-w-full"}`}>
                 <EmailPreview html={previewHtml} className="h-[640px]" />
               </div>
-              <p className="mt-1.5 text-[11px] text-gray-500">Rendered by the server — exactly what subscribers receive.</p>
+              <p className="mt-1.5 text-[11px] text-subtle">Rendered by the server — exactly what subscribers receive.</p>
             </div>
           </div>
         )}
@@ -392,14 +392,14 @@ function CampaignEditor({ campaignId, onClose, onSaved }) {
 
       <Dialog open={!!studies} onClose={() => setStudies(null)} title="Feature a case study" size="sm">
         {studies?.length === 0 ? (
-          <p className="text-sm text-gray-400">No published case studies yet. Publish one in the Case Study Manager first.</p>
+          <p className="text-sm text-muted">No published case studies yet. Publish one in the Case Study Manager first.</p>
         ) : (
           <ul className="space-y-2">
             {studies?.map((study) => (
               <li key={study.id}>
-                <button type="button" onClick={() => insertStudy(study)} className="w-full rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 text-left transition-colors hover:border-violet-500/40">
-                  <span className="block text-sm font-semibold text-white">{study.title}</span>
-                  <span className="mt-0.5 block text-[11px] text-gray-500">{study.category}</span>
+                <button type="button" onClick={() => insertStudy(study)} className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-left transition-colors hover:border-brand-blue/40">
+                  <span className="block text-sm font-semibold text-ink">{study.title}</span>
+                  <span className="mt-0.5 block text-[11px] text-subtle">{study.category}</span>
                 </button>
               </li>
             ))}
@@ -507,7 +507,7 @@ export default function CampaignsPanel({ openCampaignId, onOpened, createNew = f
           </Button>
         }
       >
-        <div className="flex flex-col gap-3 border-b border-white/5 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-b border-line/70 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div role="tablist" aria-label="Filter by status" className="flex flex-wrap gap-1.5">
             {STATUS_TABS.filter(([id, , key]) => !id || id === query.status || data?.counts?.[key]).map(([id, label, key]) => (
               <button
@@ -516,10 +516,10 @@ export default function CampaignsPanel({ openCampaignId, onOpened, createNew = f
                 role="tab"
                 aria-selected={query.status === id}
                 onClick={() => setQuery((q) => ({ ...q, page: 1, status: id }))}
-                className={`rounded-lg border px-3 py-1.5 text-[11px] font-semibold transition-colors ${query.status === id ? "border-violet-500/50 bg-violet-500/15 text-white" : "border-white/10 text-gray-400 hover:border-white/25 hover:text-gray-100"}`}
+                className={`rounded-lg border px-3 py-1.5 text-[11px] font-semibold transition-colors ${query.status === id ? "border-brand-blue/50 bg-brand-blue/10 text-brand-blue" : "border-line text-muted hover:border-line-strong hover:text-ink"}`}
               >
                 {label}
-                <span className="ml-1.5 tabular-nums text-gray-500">{data?.counts?.[key] ?? 0}</span>
+                <span className="ml-1.5 tabular-nums text-subtle">{data?.counts?.[key] ?? 0}</span>
               </button>
             ))}
           </div>
@@ -532,7 +532,7 @@ export default function CampaignsPanel({ openCampaignId, onOpened, createNew = f
             }}
           >
             <div className="relative flex-1 lg:w-64">
-              <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" aria-hidden />
+              <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-subtle" aria-hidden />
               <TextInput value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="Search title or subject…" aria-label="Search campaigns" className="!py-2 pl-10 text-xs" />
             </div>
             <Button type="submit">Search</Button>
@@ -571,8 +571,8 @@ export default function CampaignsPanel({ openCampaignId, onOpened, createNew = f
           </EmptyState>
         ) : (
           <div className={`overflow-x-auto transition-opacity ${loading ? "opacity-50" : ""}`}>
-            <table className="w-full min-w-[880px] border-collapse text-left text-xs text-gray-300">
-              <thead className="border-b border-white/10 bg-white/[0.02] text-[10px] font-bold uppercase tracking-wider text-gray-400">
+            <table className="w-full min-w-[880px] border-collapse text-left text-xs text-ink/80">
+              <thead className="border-b border-line bg-surface text-[10px] font-bold uppercase tracking-wider text-muted">
                 <tr>
                   <th className="px-5 py-3">Newsletter</th>
                   <th className="px-5 py-3">Status</th>
@@ -582,23 +582,23 @@ export default function CampaignsPanel({ openCampaignId, onOpened, createNew = f
                   <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-line/70">
                 {items.map((c) => {
                   const editable = c.status === "draft" || c.status === "failed";
                   return (
-                    <tr key={c.id} className="transition-colors hover:bg-white/[0.02]">
+                    <tr key={c.id} className="transition-colors hover:bg-surface-2/60">
                       <td className="max-w-[320px] px-5 py-3.5">
-                        <button type="button" onClick={() => setEditing({ id: c.id })} className="block max-w-full truncate text-left font-semibold text-white hover:text-violet-300">
+                        <button type="button" onClick={() => setEditing({ id: c.id })} className="block max-w-full truncate text-left font-semibold text-ink hover:text-brand-blue">
                           {c.title}
                         </button>
-                        <span className="block truncate text-[11px] text-gray-500">{c.subject || "No subject yet"}</span>
+                        <span className="block truncate text-[11px] text-subtle">{c.subject || "No subject yet"}</span>
                       </td>
                       <td className="px-5 py-3.5">
                         <StatusBadge status={c.status} />
                       </td>
                       <td className="px-5 py-3.5 tabular-nums">{c.recipient_count ?? "—"}</td>
-                      <td className="px-5 py-3.5 font-mono text-[11px] text-gray-500">{formatDate(c.created_at)}</td>
-                      <td className="px-5 py-3.5 font-mono text-[11px] text-gray-500">
+                      <td className="px-5 py-3.5 font-mono text-[11px] text-subtle">{formatDate(c.created_at)}</td>
+                      <td className="px-5 py-3.5 font-mono text-[11px] text-subtle">
                         {c.status === "scheduled" ? `Scheduled ${formatDate(c.scheduled_at, true)}` : c.sent_at ? `Sent ${formatDate(c.sent_at, true)}` : "—"}
                       </td>
                       <td className="px-5 py-3.5">

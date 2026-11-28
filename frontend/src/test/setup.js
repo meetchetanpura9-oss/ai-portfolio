@@ -11,9 +11,25 @@ globalThis.fetch = vi.fn(blocked("fetch"));
 globalThis.XMLHttpRequest = vi.fn(blocked("XMLHttpRequest"));
 
 window.scrollTo = vi.fn();
+// Tests run with reduced motion, so animated components (count-ups, reveals) render their final state.
 window.matchMedia =
   window.matchMedia ||
-  ((query) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
+  ((query) => ({ matches: /prefers-reduced-motion/.test(query), media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
+
+// jsdom has no IntersectionObserver; scroll-reveal animations treat every element as on screen.
+globalThis.IntersectionObserver ??= class {
+  constructor(callback) {
+    this.callback = callback;
+  }
+  observe(target) {
+    this.callback([{ target, isIntersecting: true, intersectionRatio: 1 }], this);
+  }
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+};
 
 afterEach(() => {
   cleanup();

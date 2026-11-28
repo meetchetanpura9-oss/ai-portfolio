@@ -37,6 +37,7 @@ from app.models.newsletter_model import (  # noqa: F401
 )
 from app.database.migrations import run_migrations
 from app.models.admin_log_model import AdminLog  # noqa: F401
+from app.models.trusted_device_model import TrustedDevice  # noqa: F401
 from app.models.analytics_model import Analytics  # noqa: F401
 from app.services.auth_service import hash_password
 

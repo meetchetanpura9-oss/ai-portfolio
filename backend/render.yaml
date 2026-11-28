@@ -52,3 +52,8 @@ services:
         sync: false
       - key: RESEND_WEBHOOK_SECRET
         sync: false
+      # Admin access lockdown (device lock is on automatically in production)
+      - key: ADMIN_ENROLLMENT_CODE
+        sync: false
+      - key: ADMIN_TOTP_SECRET
+        sync: false

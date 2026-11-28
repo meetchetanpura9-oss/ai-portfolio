@@ -1,5 +1,5 @@
 /** Sections of the admin console, shared by the sidebar and the dashboard. */
-import { BarChart3, BookOpen, Inbox, LayoutDashboard, LineChart, Send, Settings, SquarePen, Users } from "lucide-react";
+import { BarChart3, BookOpen, Inbox, LayoutDashboard, LineChart, Send, Settings, ShieldCheck, SquarePen, Users } from "lucide-react";
 
 export const NEWSLETTER_ITEMS = [
   { id: "newsletter", label: "Newsletter Overview", icon: LayoutDashboard, description: "Subscribers, campaigns and delivery at a glance." },
@@ -14,5 +14,8 @@ export const CONTACT_ITEMS = [
   { id: "submissions", label: "Inquiries", icon: Inbox, description: "Contact form submissions." },
   { id: "analytics", label: "Site Analytics", icon: BarChart3, description: "Visitor traffic for the public site." },
 ];
-export const ALL_SECTIONS = [...CONTACT_ITEMS, ...NEWSLETTER_ITEMS];
+export const SYSTEM_ITEMS = [
+  { id: "security", label: "Security", icon: ShieldCheck, description: "Trusted devices, two-factor sign-in and session length." },
+];
+export const ALL_SECTIONS = [...CONTACT_ITEMS, ...NEWSLETTER_ITEMS, ...SYSTEM_ITEMS];
 export const isNewsletterSection = (id) => NEWSLETTER_ITEMS.some((item) => item.id === id);

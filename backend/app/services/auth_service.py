@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 import jwt
 import bcrypt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
@@ -45,7 +45,7 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     if expires_delta:
         expire = datetime.now(timezone.utc) + expires_delta
     else:
-        expire = datetime.now(timezone.utc) + timedelta(minutes=1440) # 24 Hours
+        expire = datetime.now(timezone.utc) + timedelta(hours=settings.ADMIN_SESSION_HOURS)
     
     to_encode.update({"exp": expire})
     encoded_jwt = jwt.encode(to_encode, JWT_SECRET, algorithm=ALGORITHM)
@@ -62,6 +62,7 @@ def decode_access_token(token: str) -> Optional[dict]:
 
 def get_current_user(
     token: str = Depends(oauth2_scheme),
+    x_admin_device: Optional[str] = Header(default=None),
     db: Session = Depends(get_db)
 ) -> User:
     """FastAPI dependency to extract current admin user from JWT token."""
@@ -82,6 +83,17 @@ def get_current_user(
     user = db.query(User).filter(User.email == email).first()
     if user is None:
         raise credentials_exception
+
+    # Device lock: the session only works from the trusted device it was issued to.
+    if get_settings().device_lock_enabled:
+        from app.services.admin_security import session_device_ok
+
+        if not session_device_ok(db, user.id, payload.get("did"), x_admin_device):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="This device is not trusted for admin access.",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
 
     return user
 

@@ -9,6 +9,7 @@
  * long timeout and (3) retry once on network errors/timeouts.
  */
 import axios from "axios";
+import { getDeviceKey } from "./adminSession";
 
 function resolveBaseURL() {
   const envUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, "");
@@ -19,6 +20,17 @@ export const api = axios.create({
   baseURL: resolveBaseURL(),
   timeout: 75000,
   headers: { "Content-Type": "application/json" },
+});
+
+// Trusted-device key: only on sign-in calls and authenticated admin calls, never on
+// public requests made by visitors.
+api.interceptors.request.use((config) => {
+  const deviceKey = getDeviceKey();
+  const authed = Boolean(config.headers?.Authorization || config.headers?.authorization);
+  if (deviceKey && (authed || (config.url || "").startsWith("/auth/"))) {
+    config.headers["X-Admin-Device"] = deviceKey;
+  }
+  return config;
 });
 
 let wakePromise = null;

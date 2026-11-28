@@ -5,6 +5,7 @@ import { useToast } from "../../hooks/useToast";
 import { formatDate, formatMetric } from "./helpers";
 import { FunnelBars } from "./charts";
 import { Button, Dialog, EmptyState, KpiCard, Notice, Panel, Select, SkeletonRows, StatusBadge } from "./ui";
+import { Stagger } from "./motion";
 
 const rateHint = (value, label) => (value != null ? `${value}% ${label}` : "Not reported yet");
 
@@ -32,13 +33,13 @@ function CampaignDetail({ campaignId, onClose }) {
         <SkeletonRows rows={5} columns={2} />
       ) : (
         <div className="space-y-6">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-400">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
             <StatusBadge status={detail.status} />
             <span>
-              Subject: <span className="text-gray-200">{detail.subject || "—"}</span>
+              Subject: <span className="text-ink">{detail.subject || "—"}</span>
             </span>
             <span>
-              Recipients: <span className="tabular-nums text-gray-200">{formatMetric(detail.recipients)}</span>
+              Recipients: <span className="tabular-nums text-ink">{formatMetric(detail.recipients)}</span>
             </span>
             <span className="font-mono text-[11px]">{detail.status === "scheduled" ? `Scheduled ${formatDate(detail.scheduled_at, true)}` : detail.sent_at ? `Sent ${formatDate(detail.sent_at, true)}` : ""}</span>
           </div>
@@ -52,7 +53,7 @@ function CampaignDetail({ campaignId, onClose }) {
           ) : (
             <>
               <section>
-                <h4 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-gray-400">Delivery funnel · unique emails</h4>
+                <h4 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-muted">Delivery funnel · unique emails</h4>
                 <FunnelBars
                   steps={[
                     { label: "Sent", value: detail.sent },
@@ -61,7 +62,7 @@ function CampaignDetail({ campaignId, onClose }) {
                     { label: "Clicked", value: detail.clicked, rate: detail.click_rate },
                   ]}
                 />
-                <p className="mt-2 text-[11px] text-gray-500">Percentages: delivered ÷ sent; opened and clicked ÷ delivered. Opens are approximate because many mail clients block tracking.</p>
+                <p className="mt-2 text-[11px] text-subtle">Percentages: delivered ÷ sent; opened and clicked ÷ delivered. Opens are approximate because many mail clients block tracking.</p>
               </section>
 
               <section className="grid grid-cols-3 gap-3">
@@ -70,20 +71,20 @@ function CampaignDetail({ campaignId, onClose }) {
                   ["Bounced", detail.bounced, detail.bounce_rate != null ? `${detail.bounce_rate}% of sent` : ""],
                   ["Complaints", detail.complained, "Marked as spam"],
                 ].map(([label, value, hint]) => (
-                  <div key={label} className="rounded-xl border border-white/10 bg-white/[0.02] p-3.5">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">{label}</p>
-                    <p className="mt-1 text-xl font-black tabular-nums text-white">{formatMetric(value)}</p>
-                    <p className="text-[11px] text-gray-500">{hint}</p>
+                  <div key={label} className="rounded-xl border border-line bg-surface p-3.5">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-subtle">{label}</p>
+                    <p className="mt-1 text-xl font-black tabular-nums text-ink">{formatMetric(value)}</p>
+                    <p className="text-[11px] text-subtle">{hint}</p>
                   </div>
                 ))}
               </section>
 
               {detail.timeline.length > 0 && (
                 <section>
-                  <h4 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-400">By day</h4>
-                  <div className="overflow-x-auto rounded-xl border border-white/10">
-                    <table className="w-full min-w-[520px] text-left text-xs tabular-nums text-gray-300">
-                      <thead className="border-b border-white/10 bg-white/[0.02] text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  <h4 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted">By day</h4>
+                  <div className="overflow-x-auto rounded-xl border border-line">
+                    <table className="w-full min-w-[520px] text-left text-xs tabular-nums text-ink/80">
+                      <thead className="border-b border-line bg-surface text-[10px] font-bold uppercase tracking-wider text-muted">
                         <tr>
                           <th className="px-4 py-2.5">Date</th>
                           {["Sent", "Delivered", "Opened", "Clicked", "Bounced"].map((h) => (
@@ -93,7 +94,7 @@ function CampaignDetail({ campaignId, onClose }) {
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/5">
+                      <tbody className="divide-y divide-line/70">
                         {detail.timeline.map((day) => (
                           <tr key={day.date}>
                             <td className="px-4 py-2.5 font-mono text-[11px]">{formatDate(`${day.date}T00:00:00`)}</td>
@@ -111,14 +112,14 @@ function CampaignDetail({ campaignId, onClose }) {
               )}
 
               <section>
-                <h4 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-400">Latest events</h4>
+                <h4 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted">Latest events</h4>
                 <ul className="max-h-56 space-y-1.5 overflow-y-auto pr-1 text-xs">
                   {detail.recent_events.map((e, i) => (
-                    <li key={i} className="flex justify-between gap-3 text-gray-300">
+                    <li key={i} className="flex justify-between gap-3 text-ink/80">
                       <span className="min-w-0 truncate">
-                        <span className="font-semibold capitalize text-white">{e.event_type.replace("_", " ")}</span> · {e.email || "unknown recipient"}
+                        <span className="font-semibold capitalize text-ink">{e.event_type.replace("_", " ")}</span> · {e.email || "unknown recipient"}
                       </span>
-                      <span className="shrink-0 font-mono text-[11px] text-gray-500">{formatDate(e.occurred_at, true)}</span>
+                      <span className="shrink-0 font-mono text-[11px] text-subtle">{formatDate(e.occurred_at, true)}</span>
                     </li>
                   ))}
                 </ul>
@@ -179,16 +180,16 @@ export default function EmailAnalyticsPanel({ onNavigate }) {
         <Notice tone="cyan">No webhook events have been received yet, so every metric below shows “—” rather than a made-up zero.</Notice>
       )}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <KpiCard loading={first} label="Emails sent" value={formatMetric(t?.sent)} hint={t ? `${formatMetric(t.recipients)} recipients targeted` : ""} icon={Send} accent="text-violet-400" />
-        <KpiCard loading={first} label="Delivered" value={formatMetric(t?.delivered)} hint={rateHint(t?.delivery_rate, "delivery rate")} icon={CheckCircle2} accent="text-emerald-400" />
-        <KpiCard loading={first} label="Opened" value={formatMetric(t?.opened)} hint={rateHint(t?.open_rate, "open rate (approx.)")} icon={MailOpen} accent="text-cyan-400" />
-        <KpiCard loading={first} label="Clicked" value={formatMetric(t?.clicked)} hint={rateHint(t?.click_rate, "click-through rate")} icon={MousePointerClick} accent="text-fuchsia-400" />
-        <KpiCard loading={first} label="Delivery failures" value={formatMetric(t?.failed)} hint="Could not be sent" icon={MailX} accent="text-rose-400" />
-        <KpiCard loading={first} label="Bounced" value={formatMetric(t?.bounced)} hint={rateHint(t?.bounce_rate, "bounce rate")} icon={AlertOctagon} accent="text-amber-400" />
-        <KpiCard loading={first} label="Spam complaints" value={formatMetric(t?.complained)} icon={ShieldAlert} accent="text-rose-400" />
-        <KpiCard loading={first} label="Last webhook event" value={data?.last_webhook_at ? formatDate(data.last_webhook_at) : "—"} hint={data?.last_webhook_at ? formatDate(data.last_webhook_at, true) : "None received yet"} icon={BarChart3} accent="text-violet-400" />
-      </div>
+      <Stagger className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <KpiCard loading={first} label="Emails sent" value={formatMetric(t?.sent)} hint={t ? `${formatMetric(t.recipients)} recipients targeted` : ""} icon={Send} accent="text-brand-blue" />
+        <KpiCard loading={first} label="Delivered" value={formatMetric(t?.delivered)} hint={rateHint(t?.delivery_rate, "delivery rate")} icon={CheckCircle2} accent="text-brand-emerald" />
+        <KpiCard loading={first} label="Opened" value={formatMetric(t?.opened)} hint={rateHint(t?.open_rate, "open rate (approx.)")} icon={MailOpen} accent="text-brand-cyan" />
+        <KpiCard loading={first} label="Clicked" value={formatMetric(t?.clicked)} hint={rateHint(t?.click_rate, "click-through rate")} icon={MousePointerClick} accent="text-brand-violet" />
+        <KpiCard loading={first} label="Delivery failures" value={formatMetric(t?.failed)} hint="Could not be sent" icon={MailX} accent="text-brand-rose" />
+        <KpiCard loading={first} label="Bounced" value={formatMetric(t?.bounced)} hint={rateHint(t?.bounce_rate, "bounce rate")} icon={AlertOctagon} accent="text-brand-amber" />
+        <KpiCard loading={first} label="Spam complaints" value={formatMetric(t?.complained)} icon={ShieldAlert} accent="text-brand-rose" />
+        <KpiCard loading={first} label="Last webhook event" value={data?.last_webhook_at ? formatDate(data.last_webhook_at) : "—"} hint={data?.last_webhook_at ? formatDate(data.last_webhook_at, true) : "None received yet"} icon={BarChart3} accent="text-brand-blue" />
+      </Stagger>
 
       <Panel
         title="Campaign results"
@@ -231,8 +232,8 @@ export default function EmailAnalyticsPanel({ onNavigate }) {
           </EmptyState>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[940px] border-collapse text-left text-xs text-gray-300">
-              <thead className="border-b border-white/10 bg-white/[0.02] text-[10px] font-bold uppercase tracking-wider text-gray-400">
+            <table className="w-full min-w-[940px] border-collapse text-left text-xs text-ink/80">
+              <thead className="border-b border-line bg-surface text-[10px] font-bold uppercase tracking-wider text-muted">
                 <tr>
                   <th className="px-5 py-3">Campaign</th>
                   <th className="px-4 py-3">Status</th>
@@ -245,14 +246,14 @@ export default function EmailAnalyticsPanel({ onNavigate }) {
                   <th className="px-4 py-3 text-right">Complaints</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5 tabular-nums">
+              <tbody className="divide-y divide-line/70 tabular-nums">
                 {data.campaigns.map((c) => (
-                  <tr key={c.id} onClick={() => setSelected(c.id)} className="cursor-pointer hover:bg-white/[0.02]">
+                  <tr key={c.id} onClick={() => setSelected(c.id)} className="cursor-pointer hover:bg-surface-2/60">
                     <td className="max-w-[300px] px-5 py-3.5">
-                      <button type="button" onClick={() => setSelected(c.id)} className="block max-w-full truncate text-left font-semibold text-white hover:text-violet-300">
+                      <button type="button" onClick={() => setSelected(c.id)} className="block max-w-full truncate text-left font-semibold text-ink hover:text-brand-blue">
                         {c.title}
                       </button>
-                      <span className="block font-mono text-[11px] text-gray-500">
+                      <span className="block font-mono text-[11px] text-subtle">
                         {c.status === "scheduled" ? `Scheduled ${formatDate(c.scheduled_at, true)}` : formatDate(c.sent_at, true)}
                         {!c.tracking_available && c.status !== "scheduled" && " · no events yet"}
                       </span>
@@ -262,7 +263,7 @@ export default function EmailAnalyticsPanel({ onNavigate }) {
                     </td>
                     <td className="px-4 py-3.5 text-right">
                       {formatMetric(c.sent)}
-                      <span className="block text-[10px] text-gray-500">of {formatMetric(c.recipients)}</span>
+                      <span className="block text-[10px] text-subtle">of {formatMetric(c.recipients)}</span>
                     </td>
                     {[
                       [c.delivered, c.delivery_rate],
@@ -271,7 +272,7 @@ export default function EmailAnalyticsPanel({ onNavigate }) {
                     ].map(([value, pct], i) => (
                       <td key={i} className="px-4 py-3.5 text-right">
                         {formatMetric(value)}
-                        {pct != null && <span className="block text-[10px] text-gray-500">{pct}%</span>}
+                        {pct != null && <span className="block text-[10px] text-subtle">{pct}%</span>}
                       </td>
                     ))}
                     <td className="px-4 py-3.5 text-right">{formatMetric(c.failed)}</td>

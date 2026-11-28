@@ -107,6 +107,35 @@ class Settings(BaseSettings):
     # every other credential. Never derived from DATABASE_URL.
     JWT_SECRET: str = ""
 
+    # --- Admin access lockdown -------------------------------------------------------
+    # Device lock: admin sessions only work from devices enrolled with ADMIN_ENROLLMENT_CODE.
+    # "true" / "false"; empty = auto (on in production, off in development and tests).
+    ADMIN_DEVICE_LOCK: str = ""
+    # One-time code that enrolls a new trusted device (each value works once). Set it,
+    # enroll your laptop from the admin login, then remove or change it.
+    ADMIN_ENROLLMENT_CODE: str = ""
+    # Base32 TOTP secret for authenticator-app 2FA. Empty = 2FA off.
+    # Generate with: python -m app.admin_security_cli totp-secret
+    ADMIN_TOTP_SECRET: str = ""
+    # Lifetime of an admin login.
+    ADMIN_SESSION_HOURS: int = 8
+    # Failed logins allowed per account (or per trusted device) before a lockout.
+    ADMIN_LOGIN_MAX_FAILURES: int = 5
+    ADMIN_LOGIN_LOCKOUT_MINUTES: int = 15
+
+    @property
+    def device_lock_enabled(self) -> bool:
+        value = self.ADMIN_DEVICE_LOCK.strip().lower()
+        if value in ("1", "true", "yes", "on"):
+            return True
+        if value in ("0", "false", "no", "off"):
+            return False
+        return self.is_production
+
+    @property
+    def totp_secret(self) -> str:
+        return self.ADMIN_TOTP_SECRET.strip().replace(" ", "").upper()
+
     @property
     def environment(self) -> str:
         explicit = self.APP_ENV.strip().lower()

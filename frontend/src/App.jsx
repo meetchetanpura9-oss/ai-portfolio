@@ -30,17 +30,22 @@ const PageFallback = (
   </div>
 );
 
-const AdminFallback = (
-  <div className="flex min-h-screen items-center justify-center bg-[#050816] text-white">
-    <div className="h-8 w-8 animate-spin rounded-full border-4 border-violet-500/30 border-t-violet-500" />
-  </div>
-);
+// The admin uses the same theme tokens as the public site, so it can share the fallback.
+const AdminFallback = PageFallback;
 import { api, wakeApi } from "./lib/api";
+import { ADMIN_SESSION_EVENT, getAdminToken, isAdminPath } from "./lib/adminSession";
 
 function App() {
   const [route, setRoute] = useState(window.location.pathname);
   const [introDone, setIntroDone] = useState(false);
   const handleIntroDone = useCallback(() => setIntroDone(true), []);
+  // Bumped on admin sign-in / sign-out so the admin route swaps login <-> dashboard.
+  const [, setAdminSession] = useState(0);
+  useEffect(() => {
+    const onChange = () => setAdminSession((n) => n + 1);
+    window.addEventListener(ADMIN_SESSION_EVENT, onChange);
+    return () => window.removeEventListener(ADMIN_SESSION_EVENT, onChange);
+  }, []);
 
   useEffect(() => {
     const handleLocationChange = () => {
@@ -66,7 +71,7 @@ function App() {
     wakeApi();
 
     // Only track visitors on the public portfolio (not admin or email-link pages)
-    if (route === "/login" || route === "/admin" || route.startsWith("/newsletter/")) return;
+    if (isAdminPath(route) || route.startsWith("/newsletter/")) return;
 
     const trackVisitor = async () => {
       // Basic session-level throttle to avoid double-pings on the same session load
@@ -103,31 +108,16 @@ function App() {
     trackVisitor();
   }, [route]);
 
-  // Routing Logic
-  if (route === "/login") {
+  // Routing Logic — the admin has a single private path (VITE_ADMIN_PATH). Old /admin and
+  // /login URLs are not special any more and fall through to the public site.
+  if (isAdminPath(route)) {
     return (
       <Suspense fallback={AdminFallback}>
-        <AdminLogin onLoginSuccess={() => window.history.pushState(null, "", "/admin")} />
-      </Suspense>
-    );
-  }
-
-  if (route === "/admin") {
-    const token = localStorage.getItem("adminToken");
-    if (!token) {
-      // Redirect to login
-      setTimeout(() => {
-        window.history.pushState(null, "", "/login");
-      }, 0);
-      return (
-        <div className="flex min-h-screen items-center justify-center bg-[#050816] text-white">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-violet-500/30 border-t-violet-500" />
-        </div>
-      );
-    }
-    return (
-      <Suspense fallback={AdminFallback}>
-        <AdminDashboard />
+        {getAdminToken() ? (
+          <AdminDashboard />
+        ) : (
+          <AdminLogin />
+        )}
       </Suspense>
     );
   }

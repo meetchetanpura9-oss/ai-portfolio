@@ -5,6 +5,7 @@ import { useToast } from "../../hooks/useToast";
 import { formatDate, formatMetric } from "./helpers";
 import { Legend, RateBars, TrendChart } from "./charts";
 import { Button, EmptyState, KpiCard, Notice, Panel, SkeletonRows, StatusBadge } from "./ui";
+import { Stagger } from "./motion";
 
 const ACTIVITY_LABEL = { signed_up: "Signed up", confirmed: "Confirmed", unsubscribed: "Unsubscribed", suppressed: "Suppressed" };
 const GROWTH_SERIES = [
@@ -15,17 +16,20 @@ const RATE_SERIES = ["Delivery rate", "Open rate", "Click rate"];
 const rate = (value) => formatMetric(value, "%");
 
 function SectionLabel({ children }) {
-  return <h2 className="mb-3 text-[11px] font-bold uppercase tracking-widest text-gray-500">{children}</h2>;
+  return <h2 className="eyebrow mb-3 flex items-center gap-3">
+      <span>// {children}</span>
+      <span aria-hidden className="h-px flex-1 bg-[linear-gradient(90deg,var(--line),transparent)]" />
+    </h2>;
 }
 
 function StatusRow({ ok, label, children }) {
   const Icon = ok ? CheckCircle2 : CircleAlert;
   return (
     <li className="flex items-start gap-3 px-5 py-3">
-      <Icon size={16} aria-hidden className={`mt-0.5 shrink-0 ${ok ? "text-emerald-400" : "text-amber-400"}`} />
+      <Icon size={16} aria-hidden className={`mt-0.5 shrink-0 ${ok ? "text-brand-emerald" : "text-brand-amber"}`} />
       <div className="min-w-0 text-xs">
-        <p className="font-semibold text-white">{label}</p>
-        <p className="mt-0.5 text-gray-500">{children}</p>
+        <p className="font-semibold text-ink">{label}</p>
+        <p className="mt-0.5 text-subtle">{children}</p>
       </div>
     </li>
   );
@@ -112,33 +116,33 @@ export default function OverviewPanel({ onNavigate }) {
 
       <section>
         <SectionLabel>Subscribers</SectionLabel>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <Stagger className="grid grid-cols-2 gap-4 lg:grid-cols-5">
           <KpiCard loading={first} label="Total" value={s?.total.toLocaleString()} icon={Users} />
-          <KpiCard loading={first} label="Active" value={s?.active.toLocaleString()} hint="Confirmed, receive campaigns" icon={CheckCircle2} accent="text-emerald-400" />
-          <KpiCard loading={first} label="Pending" value={s?.pending.toLocaleString()} hint="Awaiting confirmation" icon={Clock} accent="text-amber-400" />
-          <KpiCard loading={first} label="Unsubscribed" value={s?.unsubscribed.toLocaleString()} icon={UserMinus} accent="text-gray-400" />
-          <KpiCard loading={first} label="Suppressed" value={s?.suppressed.toLocaleString()} hint="Bounced, complained or blocked" icon={Ban} accent="text-rose-400" />
-        </div>
+          <KpiCard loading={first} label="Active" value={s?.active.toLocaleString()} hint="Confirmed, receive campaigns" icon={CheckCircle2} accent="text-brand-emerald" />
+          <KpiCard loading={first} label="Pending" value={s?.pending.toLocaleString()} hint="Awaiting confirmation" icon={Clock} accent="text-brand-amber" />
+          <KpiCard loading={first} label="Unsubscribed" value={s?.unsubscribed.toLocaleString()} icon={UserMinus} accent="text-muted" />
+          <KpiCard loading={first} label="Suppressed" value={s?.suppressed.toLocaleString()} hint="Bounced, complained or blocked" icon={Ban} accent="text-brand-rose" />
+        </Stagger>
       </section>
 
       <section>
         <SectionLabel>Campaigns</SectionLabel>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Stagger className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <KpiCard loading={first} label="Total" value={c?.total.toLocaleString()} hint={c && c.failed + c.cancelled > 0 ? `${c.failed} failed · ${c.cancelled} cancelled` : undefined} icon={FileText} />
-          <KpiCard loading={first} label="Drafts" value={c?.draft.toLocaleString()} icon={FileText} accent="text-gray-400" />
-          <KpiCard loading={first} label="Scheduled" value={c?.scheduled.toLocaleString()} icon={CalendarClock} accent="text-cyan-400" />
-          <KpiCard loading={first} label="Sent" value={c?.completed.toLocaleString()} hint={c?.sending ? `${c.sending} sending now` : undefined} icon={Send} accent="text-emerald-400" />
-        </div>
+          <KpiCard loading={first} label="Drafts" value={c?.draft.toLocaleString()} icon={FileText} accent="text-muted" />
+          <KpiCard loading={first} label="Scheduled" value={c?.scheduled.toLocaleString()} icon={CalendarClock} accent="text-brand-cyan" />
+          <KpiCard loading={first} label="Sent" value={c?.completed.toLocaleString()} hint={c?.sending ? `${c.sending} sending now` : undefined} icon={Send} accent="text-brand-emerald" />
+        </Stagger>
       </section>
 
       <section>
         <SectionLabel>Email performance · all campaigns</SectionLabel>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <KpiCard loading={first} label="Delivery rate" value={rate(email?.delivery_rate)} hint={email?.events_recorded ? "Delivered ÷ sent" : noEvents} icon={CheckCircle2} accent="text-emerald-400" />
-          <KpiCard loading={first} label="Open rate" value={rate(email?.open_rate)} hint={email?.events_recorded ? "Approximate — many clients block tracking" : noEvents} icon={MailOpen} accent="text-cyan-400" />
-          <KpiCard loading={first} label="Click rate" value={rate(email?.click_rate)} hint={email?.events_recorded ? "Clicked ÷ delivered" : noEvents} icon={MousePointerClick} accent="text-violet-400" />
-          <KpiCard loading={first} label="Bounce rate" value={rate(email?.bounce_rate)} hint={email?.events_recorded ? "Bounced ÷ sent" : noEvents} icon={AlertOctagon} accent="text-amber-400" />
-        </div>
+        <Stagger className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <KpiCard loading={first} label="Delivery rate" value={rate(email?.delivery_rate)} hint={email?.events_recorded ? "Delivered ÷ sent" : noEvents} icon={CheckCircle2} accent="text-brand-emerald" />
+          <KpiCard loading={first} label="Open rate" value={rate(email?.open_rate)} hint={email?.events_recorded ? "Approximate — many clients block tracking" : noEvents} icon={MailOpen} accent="text-brand-cyan" />
+          <KpiCard loading={first} label="Click rate" value={rate(email?.click_rate)} hint={email?.events_recorded ? "Clicked ÷ delivered" : noEvents} icon={MousePointerClick} accent="text-brand-blue" />
+          <KpiCard loading={first} label="Bounce rate" value={rate(email?.bounce_rate)} hint={email?.events_recorded ? "Bounced ÷ sent" : noEvents} icon={AlertOctagon} accent="text-brand-amber" />
+        </Stagger>
       </section>
 
       <div className="grid gap-6 xl:grid-cols-2">
@@ -178,12 +182,12 @@ export default function OverviewPanel({ onNavigate }) {
           ) : data.recent_campaigns.length === 0 ? (
             <EmptyState icon={Send} title="No newsletters yet" action={<Button variant="primary" onClick={() => onNavigate("create-newsletter")}>Create newsletter</Button>} />
           ) : (
-            <ul className="divide-y divide-white/5">
+            <ul className="divide-y divide-line/70">
               {data.recent_campaigns.map((row) => (
                 <li key={row.id} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-white">{row.title}</p>
-                    <p className="font-mono text-[11px] text-gray-500">
+                    <p className="truncate text-xs font-semibold text-ink">{row.title}</p>
+                    <p className="font-mono text-[11px] text-subtle">
                       {row.status === "scheduled" ? `Scheduled ${formatDate(row.scheduled_at, true)}` : row.sent_at ? `Sent ${formatDate(row.sent_at, true)}` : `Edited ${formatDate(row.updated_at)}`}
                     </p>
                   </div>
@@ -200,12 +204,12 @@ export default function OverviewPanel({ onNavigate }) {
           ) : data.recent_subscribers.length === 0 ? (
             <EmptyState icon={Users} title="No subscribers yet" />
           ) : (
-            <ul className="divide-y divide-white/5">
+            <ul className="divide-y divide-line/70">
               {data.recent_subscribers.map((row) => (
                 <li key={row.id} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-white">{row.email}</p>
-                    <p className="text-[11px] text-gray-500">
+                    <p className="truncate text-xs font-semibold text-ink">{row.email}</p>
+                    <p className="text-[11px] text-subtle">
                       {ACTIVITY_LABEL[row.activity] || row.activity} · <span className="font-mono">{formatDate(row.at, true)}</span>
                     </p>
                   </div>
@@ -224,13 +228,13 @@ export default function OverviewPanel({ onNavigate }) {
               Delivery, open and click events arrive through the Resend webhook after a campaign is sent.
             </EmptyState>
           ) : (
-            <ul className="divide-y divide-white/5">
+            <ul className="divide-y divide-line/70">
               {data.recent_events.map((row, i) => (
                 <li key={i} className="px-5 py-3 text-xs">
-                  <p className="truncate text-gray-300">
-                    <span className="font-semibold capitalize text-white">{row.event_type.replace("_", " ")}</span> · {row.email || "unknown recipient"}
+                  <p className="truncate text-ink/80">
+                    <span className="font-semibold capitalize text-ink">{row.event_type.replace("_", " ")}</span> · {row.email || "unknown recipient"}
                   </p>
-                  <p className="truncate text-[11px] text-gray-500">
+                  <p className="truncate text-[11px] text-subtle">
                     {row.campaign || "Campaign"} · <span className="font-mono">{formatDate(row.occurred_at, true)}</span>
                   </p>
                 </li>
@@ -244,7 +248,7 @@ export default function OverviewPanel({ onNavigate }) {
         {!io ? (
           <SkeletonRows rows={3} columns={2} />
         ) : (
-          <ul className="grid divide-y divide-white/5 md:grid-cols-2 md:divide-y-0 xl:grid-cols-4">
+          <ul className="grid divide-y divide-line/70 md:grid-cols-2 md:divide-y-0 xl:grid-cols-4">
             <StatusRow ok={io.resend_configured} label="Resend API">{io.resend_configured ? "Connected" : "API key missing on the server"}</StatusRow>
             <StatusRow ok={io.segment_configured} label="Newsletter segment">{io.segment_configured ? "Configured" : "Segment ID missing"}</StatusRow>
             <StatusRow ok={io.webhook_configured && !!io.last_webhook_at} label="Webhook">

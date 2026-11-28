@@ -6,12 +6,9 @@
  * call — nothing here is a security boundary.
  */
 import { api, apiErrorMessage } from "./api";
+import { clearAdminSession, getAdminToken } from "./adminSession";
 
-function expireSession() {
-  localStorage.removeItem("adminToken");
-  localStorage.removeItem("adminName");
-  window.history.pushState(null, "", "/login");
-}
+const expireSession = clearAdminSession;
 
 export async function adminRequest(method, url, { data, params, headers, ...rest } = {}) {
   try {
@@ -20,7 +17,7 @@ export async function adminRequest(method, url, { data, params, headers, ...rest
       url,
       data,
       params,
-      headers: { Authorization: `Bearer ${localStorage.getItem("adminToken")}`, ...headers },
+      headers: { Authorization: `Bearer ${getAdminToken()}`, ...headers },
       ...rest,
     });
     return response.data;
