@@ -332,7 +332,7 @@ function BrandReveal() {
                 <span className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.15rem] bg-white p-2.5 shadow-[0_12px_40px_-8px_rgba(26,155,168,0.65)] sm:h-[5.5rem] sm:w-[5.5rem] sm:rounded-[1.4rem]">
                   <img src={YDOCTOR.logoMark} alt={`${YDOCTOR.name} logo`} width="72" height="72" className="h-full w-full object-contain" />
                 </span>
-                <h3 className="font-display text-5xl font-bold leading-none tracking-[-0.045em] sm:text-7xl">{YDOCTOR.name}</h3>
+                <h3 style={{ fontFamily: "var(--font-sans)" }} className="text-5xl font-bold leading-none tracking-[-0.035em] sm:text-7xl">{YDOCTOR.name}</h3>
               </div>
 
               <p className="mt-6 bg-gradient-to-r from-[#5eead4] to-[#7dd3fc] bg-clip-text font-serif text-[1.7rem] italic leading-tight text-transparent sm:text-4xl">
