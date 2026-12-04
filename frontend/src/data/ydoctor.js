@@ -14,41 +14,8 @@ export const YDOCTOR = {
   launchDate: "4 December 2026",
   tagline: "Find the right care, near you.",
   promise: "Simple, trusted healthcare discovery",
-  summary:
-    "Discover doctors, clinics and hospitals, compare care options and book appointments.",
   appStatus: "Mobile app launching soon",
   logoMark: "/ydoctors/ydoctors-mark.svg",
-  logoWordmark: "/ydoctors/ydoctors-logo.svg",
-};
-
-/* Official Ydoctors imagery, copied from ydoctors.com into /public/ydoctors. */
-export const BRAND_GALLERY = {
-  hero: {
-    src: "/ydoctors/home-hero-consultation.jpg",
-    alt: "A doctor consults a patient across a desk, as shown on the Ydoctors home page",
-    width: 1122,
-    height: 1292,
-  },
-  cards: [
-    {
-      src: "/ydoctors/care-doctor-portrait.jpg",
-      alt: "Doctor portrait from Ydoctors",
-      title: "Verified doctors",
-      text: "Clear provider details, specialties and consultation fees.",
-    },
-    {
-      src: "/ydoctors/care-clinic-reception.jpg",
-      alt: "Clinic reception desk from Ydoctors",
-      title: "Clinics",
-      text: "Free slots generated from each doctor's schedule.",
-    },
-    {
-      src: "/ydoctors/care-hospital-exterior.jpg",
-      alt: "Hospital exterior from Ydoctors",
-      title: "Hospitals",
-      text: "Found by nearby patients in search and on the map.",
-    },
-  ],
 };
 
 /* The cold-open: one real OPD visit, measured (JCDR 2023). */

@@ -23,7 +23,7 @@ import { RiseWords } from "./ui/TextEffects";
 import useActiveStep from "../hooks/useActiveStep";
 import { useScrollTo } from "../hooks/useSmoothScroll";
 import { PROFILE } from "../data/profile";
-import { BRAND_GALLERY, HOOK, JOURNEY, OPD_FACTS, PAIN_POINTS, SOLUTION, SOURCES, YDOCTOR } from "../data/ydoctor";
+import { HOOK, JOURNEY, OPD_FACTS, PAIN_POINTS, SOLUTION, SOURCES, YDOCTOR } from "../data/ydoctor";
 
 /*
  * Founder — the Ydoctors story, told as a reveal.
@@ -349,53 +349,6 @@ function BrandReveal() {
   );
 }
 
-/* ---------- 4b. the brand, in its own pictures ---------- */
-
-function BrandGallery() {
-  const { hero, cards } = BRAND_GALLERY;
-  return (
-    <div className="mt-20 sm:mt-28">
-      <Reveal>
-        <p className="eyebrow">inside {YDOCTOR.name}</p>
-      </Reveal>
-      <h3 className="mt-3 max-w-3xl text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-ink sm:text-4xl">
-        <RiseWords text="Find the right care," />{" "}
-        <RiseWords text="near you." delay={0.12} className="serif-accent text-[1.12em]" />
-      </h3>
-
-      <div className="mt-10 grid gap-5 lg:grid-cols-[1fr_1.15fr]">
-        <Reveal className="card relative overflow-hidden !p-0">
-          <img
-            src={hero.src}
-            alt={hero.alt}
-            width={hero.width}
-            height={hero.height}
-            loading="lazy"
-            decoding="async"
-            className="h-full max-h-[560px] w-full object-cover"
-          />
-          <div className="absolute inset-x-4 bottom-4 flex items-center gap-3 rounded-2xl bg-white/90 p-3 shadow-lg backdrop-blur">
-            <img src={YDOCTOR.logoWordmark} alt={YDOCTOR.name} width="133" height="30" className="h-7 w-auto" />
-            <span className="text-xs leading-snug text-slate-600">{YDOCTOR.summary}</span>
-          </div>
-        </Reveal>
-
-        <div className="grid gap-5">
-          {cards.map((c, i) => (
-            <Reveal key={c.src} delay={i * 0.08} className="card grid grid-cols-[minmax(0,0.9fr)_1fr] items-center gap-5 overflow-hidden !p-0">
-              <img src={c.src} alt={c.alt} width="1200" height="600" loading="lazy" decoding="async" className="h-full min-h-[140px] w-full object-cover" />
-              <div className="py-4 pr-5">
-                <h4 className="font-display text-lg font-semibold text-ink">{c.title}</h4>
-                <p className="mt-1 text-sm leading-relaxed text-muted">{c.text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ---------- 5a. journey ---------- */
 
 function Journey() {
@@ -594,7 +547,6 @@ export default function Founder() {
         <Numbers />
         <TwoSides />
         <BrandReveal />
-        <BrandGallery />
         <Journey />
         <HowItWorks />
         <WhatsNext />
