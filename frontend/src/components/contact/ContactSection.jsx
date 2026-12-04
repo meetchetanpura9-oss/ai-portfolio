@@ -11,7 +11,7 @@ export default function ContactSection() {
       <div className="container-x relative">
         <SectionHeader
           id="contact-title"
-          index="06"
+          index="07"
           label="contact"
           title="Let's build something"
           highlight="intelligent"

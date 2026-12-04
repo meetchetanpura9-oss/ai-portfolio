@@ -114,7 +114,7 @@ export default function Certifications() {
       <div className="container-x">
         <SectionHeader
           id="cert-title"
-          index="05"
+          index="06"
           label="certifications"
           title="Certifications &"
           highlight="learning"

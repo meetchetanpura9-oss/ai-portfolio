@@ -6,6 +6,7 @@ import IntroLoader from "./components/IntroLoader";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
+import Founder from "./components/Founder";
 import Skills from "./components/Skills";
 import AgenticAI from "./components/AgenticAI";
 import Projects from "./components/Projects";
@@ -158,6 +159,7 @@ function App() {
         <main id="main" className="relative">
           <Hero ready={introDone} />
           <About />
+          <Founder />
           <Skills />
           <AgenticAI />
           <Projects />

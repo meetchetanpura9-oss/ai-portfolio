@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="110 340 1330 300" width="1330" height="300">
+  <defs>
+    <linearGradient id="tube" x1="245" y1="0" x2="570" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0.35" stop-color="#1A9BA8"/>
+      <stop offset="0.55" stop-color="#0B2D57"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Stethoscope -->
+  <g fill="none" stroke="#1A9BA8" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M185,378 C160,362 140,380 145,410 C150,450 205,478 236,512 Q245,525 245,545"/>
+    <path d="M305,378 C330,362 350,380 345,410 C340,450 285,478 254,512 Q245,525 245,545"/>
+  </g>
+  <circle cx="197" cy="381" r="13" fill="#1A9BA8"/>
+  <circle cx="293" cy="381" r="13" fill="#1A9BA8"/>
+  <path d="M245,545 C250,592 300,612 372,608 C455,604 522,585 566,535"
+        fill="none" stroke="url(#tube)" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- Lettering -->
+  <g fill="none" stroke="#0B2D57" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+    <!-- D -->
+    <path d="M380,415 V533 H440 A59,59 0 0 0 440,415 Z"/>
+    <!-- O (stethoscope chest piece) -->
+    <circle cx="609" cy="474" r="61"/>
+    <!-- C -->
+    <path d="M815,415 H770 A59,59 0 0 0 770,533 H815"/>
+    <!-- T -->
+    <path d="M847,415 H955 M901,415 V533"/>
+    <!-- O -->
+    <circle cx="1038" cy="474" r="61"/>
+    <!-- R -->
+    <path d="M1146,533 V415 H1222 A29.5,29.5 0 0 1 1222,474 H1186"/>
+    <path d="M1195,486 L1275,568"/>
+    <!-- S -->
+    <path d="M1393,415 H1310 A29.5,29.5 0 0 0 1310,474 H1366 A29.5,29.5 0 0 1 1366,533 H1293"/>
+  </g>
+
+  <!-- Red dot -->
+  <circle cx="609" cy="474" r="27" fill="#E30B17"/>
+</svg>

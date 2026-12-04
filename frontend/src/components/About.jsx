@@ -135,12 +135,15 @@ export default function About() {
 
             <div className="mt-6 max-w-2xl space-y-4 text-base leading-relaxed text-ink sm:text-[1.05rem]">
               <ScrollLitText>
-                I&apos;m <span className="font-semibold">Meet</span>, an MCA student at Parul University and a Python developer who
-                builds AI-powered software end to end: the model, the backend around it and the interface people actually use.
+                I&apos;m <span className="font-semibold">Meet</span>, founder of{" "}
+                <span className="font-semibold">Ydoctors</span>, a healthcare platform that helps patients find the right
+                doctor nearby and book without the waiting-room guesswork. I build the product end to end: the AI, the
+                backend and the interface people actually use.
               </ScrollLitText>
               <ScrollLitText>
-                I started with Flask backends and data analysis. Today I build LLM agents and automation, such as a
-                lead-intelligence engine that crawls the web, scores leads with LLMs and runs outreach on its own.
+                Alongside my own brand, I build AI products and custom software for businesses: LLM agents, a B2B
+                lead-intelligence engine that finds, scores and contacts leads on its own, inventory intelligence,
+                management systems and analytics dashboards.
               </ScrollLitText>
               <ScrollLitText className="font-medium">
                 I care about software that is useful, measurable and reliable, not just impressive in a demo.

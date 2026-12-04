@@ -10,7 +10,7 @@ export default function AgenticAI() {
       <div className="container-x relative">
         <SectionHeader
           id="agentic-title"
-          index="03"
+          index="04"
           label="agentic ai"
           title="How an AI agent"
           highlight="thinks and acts"

@@ -51,7 +51,7 @@ export default function Skills() {
       <div className="container-x">
         <SectionHeader
           id="skills-title"
-          index="02"
+          index="03"
           label="skills"
           title="The stack behind"
           highlight="intelligent systems"

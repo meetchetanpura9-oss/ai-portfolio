@@ -30,6 +30,7 @@ export const displayUrl = (url) => url.replace(/^https?:\/\/(www\.)?/, "").repla
 export const NAV_LINKS = [
   { id: "home", label: "Home" },
   { id: "about", label: "About" },
+  { id: "founder", label: "Founder" },
   { id: "skills", label: "Skills" },
   { id: "agentic", label: "Agentic AI" },
   { id: "projects", label: "Projects" },

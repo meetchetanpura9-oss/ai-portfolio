@@ -146,7 +146,7 @@ export default function Projects() {
       <div className="container-x">
         <SectionHeader
           id="projects-title"
-          index="04"
+          index="05"
           label="projects"
           title="Selected"
           highlight="work"
