@@ -9,6 +9,10 @@ import {
 } from "framer-motion";
 import {
   ArrowUpRight,
+  BadgeCheck,
+  Building2,
+  CalendarClock,
+  Quote,
   BellRing,
   CalendarCheck,
   CheckCircle2,
@@ -290,59 +294,142 @@ function TwoSides() {
 
 /* ---------- 4. the reveal ---------- */
 
+const BRAND_TEAL = "#1A9BA8";
+const BRAND_NAVY = "#0B2D57";
+
+const BRAND_PILLARS = [
+  { icon: BadgeCheck, label: "Verified doctors & clinics" },
+  { icon: CalendarClock, label: "Real-time free slots" },
+  { icon: Building2, label: "One staff portal for clinics" },
+];
+
+const BRAND_FACTS = [
+  { k: "Founded", v: "2026" },
+  { k: "Idea to launch", v: "4 months" },
+  { k: "Built for", v: "Patients & clinics" },
+  { k: "Status", v: "Live", live: true },
+];
+
 function BrandReveal() {
   return (
     <div className="mt-20 sm:mt-28">
-      <Reveal className={`${STAGE} relative overflow-hidden rounded-[2rem] p-8 sm:p-12 lg:p-16`}>
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(45,212,191,0.35),transparent_70%)] blur-2xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(91,140,255,0.3),transparent_70%)] blur-2xl" />
+      <Reveal className="relative rounded-[2.25rem] bg-gradient-to-br from-[#1A9BA8]/70 via-white/10 to-[#2563eb]/60 p-px shadow-[0_40px_90px_-40px_rgba(11,45,87,0.75)]">
+        <div className={`${STAGE} relative overflow-hidden rounded-[calc(2.25rem-1px)]`}>
+          {/* backdrop: brand glow, fine grid, logo watermark */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(26,155,168,0.28),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(37,99,235,0.22),transparent_55%)]" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
+          <img aria-hidden src={YDOCTOR.logoMark} alt="" width="520" height="520" className="pointer-events-none absolute -right-28 -top-20 hidden h-[30rem] w-[30rem] select-none opacity-[0.05] grayscale invert lg:block" />
 
-        <div className="relative grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-white/50">So I built</p>
-            <h3 className="mt-4 flex items-center gap-4 font-display text-5xl font-bold tracking-[-0.04em] sm:text-7xl">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white p-2 sm:h-20 sm:w-20" aria-hidden>
-                <img src={YDOCTOR.logoMark} alt="" width="64" height="64" className="h-full w-full object-contain" />
+          <div className="relative grid gap-12 p-7 sm:p-12 lg:grid-cols-[1.25fr_0.9fr] lg:gap-16 lg:p-16">
+            {/* the brand */}
+            <div className="flex flex-col">
+              <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-[0.22em] text-white/60">
+                <span className="h-1.5 w-1.5 rounded-full" style={{ background: BRAND_TEAL }} />
+                So I built
               </span>
-              {YDOCTOR.name}
-            </h3>
-            <p className="mt-4 font-serif text-2xl italic text-[#5eead4] sm:text-3xl">{YDOCTOR.promise}.</p>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/70 sm:text-xl">
-              One place that connects patients with the right doctor nearby, and turns the clinic queue into something
-              you can see, plan around and book.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a href={YDOCTOR.url} target="_blank" rel="noopener noreferrer" className="btn bg-white !text-[#070b16] hover:bg-white/90">
-                Visit {YDOCTOR.domain} <ArrowUpRight size={16} aria-hidden />
-              </a>
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm text-white/80">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+
+              <div className="mt-7 flex items-center gap-5">
+                <span className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.15rem] bg-white p-2.5 shadow-[0_12px_40px_-8px_rgba(26,155,168,0.65)] sm:h-[5.5rem] sm:w-[5.5rem] sm:rounded-[1.4rem]">
+                  <img src={YDOCTOR.logoMark} alt={`${YDOCTOR.name} logo`} width="72" height="72" className="h-full w-full object-contain" />
                 </span>
-                Live since {YDOCTOR.launchDate}
-              </span>
-            </div>
-          </div>
+                <h3 className="font-display text-5xl font-bold leading-none tracking-[-0.045em] sm:text-7xl">{YDOCTOR.name}</h3>
+              </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm">
-            <div className="flex items-center gap-4">
-              <picture>
-                <source srcSet="/portrait.webp" type="image/webp" />
-                <img src="/portrait.jpg" alt="" width="64" height="64" loading="lazy" className="h-16 w-16 rounded-xl object-cover object-[50%_20%]" />
-              </picture>
-              <div>
-                <p className="font-display text-lg font-semibold">{PROFILE.name}</p>
-                <p className="text-sm text-[#5eead4]">
-                  {YDOCTOR.role}, {YDOCTOR.name}
-                </p>
+              <p className="mt-6 bg-gradient-to-r from-[#5eead4] to-[#7dd3fc] bg-clip-text font-serif text-[1.7rem] italic leading-tight text-transparent sm:text-4xl">
+                {YDOCTOR.promise}.
+              </p>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-white/65 sm:text-lg">
+                One place that connects patients with the right doctor nearby, and turns the clinic queue into something
+                you can see, plan around and book.
+              </p>
+
+              <ul className="mt-7 flex flex-wrap gap-2.5">
+                {BRAND_PILLARS.map(({ icon: Icon, label }) => (
+                  <li key={label} className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-sm text-white/80">
+                    <Icon size={15} style={{ color: "#5eead4" }} aria-hidden />
+                    {label}
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-9 flex flex-wrap items-center gap-3 lg:mt-auto lg:pt-10">
+                <a
+                  href={YDOCTOR.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group btn !rounded-xl !px-6 !py-3.5 !text-white shadow-[0_14px_34px_-12px_rgba(26,155,168,0.9)] transition-transform hover:-translate-y-0.5"
+                  style={{ background: `linear-gradient(135deg, ${BRAND_TEAL}, ${BRAND_NAVY})` }}
+                >
+                  Visit {YDOCTOR.domain}
+                  <ArrowUpRight size={17} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+                </a>
+                <span className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm text-white/75">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                  </span>
+                  Live since {YDOCTOR.launchDate}
+                </span>
               </div>
             </div>
-            <p className="mt-4 border-t border-white/10 pt-4 text-sm leading-relaxed text-white/60">
-              From the first question in {YDOCTOR.ideaDate} to a live product in four months: product, design and
-              engineering, end to end.
-            </p>
+
+            {/* the founder */}
+            <figure className="relative mx-auto w-full max-w-sm lg:max-w-none">
+              <div className="overflow-hidden rounded-[1.6rem] border border-white/10 bg-white/[0.04] backdrop-blur-sm">
+                <div className="relative aspect-[4/3.6] overflow-hidden">
+                  <picture>
+                    <source srcSet="/portrait.webp" type="image/webp" />
+                    <img
+                      src="/portrait.jpg"
+                      alt={`${PROFILE.name}, ${YDOCTOR.role} of ${YDOCTOR.name}`}
+                      width="640"
+                      height="800"
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover object-[50%_18%]"
+                    />
+                  </picture>
+                  <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#070b16] via-[#070b16]/25 to-transparent" />
+                  <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md">
+                    <BadgeCheck size={13} style={{ color: "#5eead4" }} aria-hidden /> {YDOCTOR.role}
+                  </span>
+                  <figcaption className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+                    <p className="font-display text-2xl font-semibold leading-tight">{PROFILE.name}</p>
+                    <p className="mt-1 text-sm font-medium text-[#5eead4]">
+                      {YDOCTOR.role}, {YDOCTOR.name}
+                    </p>
+                  </figcaption>
+                </div>
+                <blockquote className="relative border-t border-white/10 p-5 sm:p-6">
+                  <Quote size={22} className="absolute right-5 top-5 text-white/10" aria-hidden />
+                  <p className="pr-6 text-[0.95rem] leading-relaxed text-white/75">
+                    &ldquo;A five-minute consultation shouldn&apos;t cost a patient half a day. Ydoctors is how I&apos;m
+                    fixing that.&rdquo;
+                  </p>
+                  <p className="mt-4 text-xs leading-relaxed text-white/45">
+                    From the first question in {YDOCTOR.ideaDate} to a live product in four months: product, design and
+                    engineering, end to end.
+                  </p>
+                </blockquote>
+              </div>
+            </figure>
           </div>
+
+          {/* key facts */}
+          <dl className="relative grid grid-cols-2 border-t border-white/10 bg-white/[0.02] sm:grid-cols-4">
+            {BRAND_FACTS.map(({ k, v, live }, i) => (
+              <div
+                key={k}
+                className={`px-6 py-5 sm:px-8 sm:py-6 ${i % 2 ? "border-l border-white/10" : ""} ${i > 1 ? "border-t border-white/10 sm:border-t-0" : ""} ${i === 2 ? "sm:border-l" : ""}`}
+              >
+                <dt className="font-mono text-[0.66rem] uppercase tracking-[0.2em] text-white/40">{k}</dt>
+                <dd className="mt-1.5 flex items-center gap-2 font-display text-lg font-semibold sm:text-xl">
+                  {live && <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.9)]" />}
+                  {v}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </Reveal>
     </div>
