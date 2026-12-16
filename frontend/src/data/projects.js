@@ -33,6 +33,7 @@ import {
   Bot,
   BarChart3,
   UserRound,
+  Calculator,
 } from "lucide-react";
 
 export const PROJECT_CATEGORIES = ["AI & Agents", "Data & Analytics", "Business Software", "Web & Frontend"];
@@ -140,6 +141,48 @@ export const PROJECTS = [
   },
 
   /* ───────────── Business Software ───────────── */
+  {
+    ...empty,
+    id: "accounting-management",
+    title: "Accounting Management System",
+    category: "Business Software",
+    featured: true,
+    icon: Calculator,
+    tone: "var(--brand-emerald)",
+    overview:
+      "An in-house accounts and finance system, live in production: expenses, revenue, partner capital, purchase requests with approval chains, and a double-entry chart of accounts, with role-based access for founders and staff.",
+    problem:
+      "Expenses, purchase approvals, partner money and the books were tracked across spreadsheets and chats, with no approval trail, no clear view of who owes whom, and no control over who sees what.",
+    solution:
+      "A Next.js web app over a NestJS REST API and PostgreSQL. Every purchase request moves through a Head of Department → CFO → CEO approval chain with email reminders and stand-ins, partner current accounts track capital and reimbursements, and money is stored in integer paise with GST rules shared by the web and the API. Built multi-tenant from day one, with each company's data isolated by PostgreSQL row-level security.",
+    tech: [
+      "Next.js 16",
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS 4",
+      "NestJS",
+      "PostgreSQL",
+      "Prisma",
+      "Firebase Auth",
+      "Zod",
+      "Vitest",
+      "Docker",
+      "Railway",
+    ],
+    aiFeatures: [
+      "Google and email/password sign-in with Firebase; the CEO's first sign-in becomes the owner",
+      "Role-based access (owner, partner, accountant, clerks, auditor) with per-person rights, one role map shared by the API and the web",
+      "Purchase requests with a multi-level approval chain, reminders, stand-ins, vendors, department budgets and a subscription register",
+      "Partner current accounts, profit shares, and reimbursements that need a second partner's approval",
+      "Shared expenses with receipts, group summaries and claims to the company",
+      "Chart of accounts and financial years with periods, built for a balanced double-entry ledger",
+      "Notifications in the app, by email (Brevo API) and on WhatsApp, plus an organisation chart",
+      "Multi-tenant SaaS foundation: organisation_id on every table and row-level security in PostgreSQL",
+      "Installable on phones as a PWA, with an audit trail of sign-ins and changes",
+    ],
+    architecture: ["Next.js web app", "Firebase Auth", "NestJS REST API", "Approval & posting services", "PostgreSQL (RLS)"],
+    demo: "https://web-production-dc7bf4e2.up.railway.app",
+  },
   {
     ...empty,
     id: "gym-management",
