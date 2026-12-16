@@ -2,7 +2,7 @@ import { ArrowUpRight, ExternalLink } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 
 /** Generated artwork — a small node graph tinted with the project tone. */
-function CardArt({ icon: Icon, tone, index }) {
+function CardArt({ icon: Icon, tone, index, cover }) {
   const seed = index * 37;
   const pts = Array.from({ length: 7 }, (_, i) => ({
     x: 30 + ((seed + i * 53) % 240),
@@ -13,16 +13,26 @@ function CardArt({ icon: Icon, tone, index }) {
       className="relative h-40 overflow-hidden border-b border-line"
       style={{ background: `linear-gradient(135deg, color-mix(in srgb, ${tone} 14%, var(--surface-2)), var(--surface-2))` }}
     >
-      <svg viewBox="0 0 300 150" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
-        {pts.map((a, i) =>
-          pts.slice(i + 1, i + 3).map((b, j) => (
-            <line key={`${i}-${j}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} strokeWidth="1" style={{ stroke: tone, opacity: 0.3 }} />
-          ))
-        )}
-        {pts.map((p, i) => (
-          <circle key={i} cx={p.x} cy={p.y} r={i % 3 === 0 ? 3.5 : 2.5} style={{ fill: tone, opacity: 0.6 }} />
-        ))}
-      </svg>
+      {cover ? (
+        <img
+          src={cover.src}
+          alt={cover.alt}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover object-left-top transition-transform duration-700 ease-out group-hover:scale-105"
+        />
+      ) : (
+        <svg viewBox="0 0 300 150" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
+          {pts.map((a, i) =>
+            pts.slice(i + 1, i + 3).map((b, j) => (
+              <line key={`${i}-${j}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} strokeWidth="1" style={{ stroke: tone, opacity: 0.3 }} />
+            ))
+          )}
+          {pts.map((p, i) => (
+            <circle key={i} cx={p.x} cy={p.y} r={i % 3 === 0 ? 3.5 : 2.5} style={{ fill: tone, opacity: 0.6 }} />
+          ))}
+        </svg>
+      )}
       <span
         className="absolute left-5 top-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)] transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105"
         style={{ color: tone }}
@@ -35,11 +45,11 @@ function CardArt({ icon: Icon, tone, index }) {
 }
 
 export default function ProjectCard({ project, index, onOpen }) {
-  const { title, category, overview, tech, github, demo, icon, tone } = project;
+  const { title, category, overview, tech, github, demo, icon, tone, cover } = project;
 
   return (
     <article className="card card-interactive group flex h-full flex-col overflow-hidden">
-      <CardArt icon={icon} tone={tone} index={index} />
+      <CardArt icon={icon} tone={tone} index={index} cover={cover} />
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         {category && (

@@ -19,6 +19,7 @@
  * tech          ["Python", "FastAPI", ...]
  * aiFeatures    ["Lead scoring with an LLM", ...]  (also used for "Key features")
  * architecture  ordered workflow steps for the diagram: ["Client", "API", "Agent", "Database"]
+ * cover         card picture: { src: "/projects/x.webp", alt: "..." } (else generated art)
  * screenshots   [{ src: "/projects/doctor-1.png", alt: "Dashboard" }]  (files in public/projects/)
  * github        repository URL or null
  * demo          live demo URL or null
@@ -181,6 +182,11 @@ export const PROJECTS = [
       "Installable on phones as a PWA, with an audit trail of sign-ins and changes",
     ],
     architecture: ["Next.js web app", "Firebase Auth", "NestJS REST API", "Approval & posting services", "PostgreSQL (RLS)"],
+    cover: { src: "/projects/accounting-cover.webp", alt: "Accounting Management System home dashboard" },
+    screenshots: [
+      { src: "/projects/accounting-dashboard.webp", alt: "Home dashboard with revenue, expenses, profit and insights" },
+      { src: "/projects/accounting-purchase-requests.webp", alt: "Purchase requests with status filters and the approval chain" },
+    ],
     demo: "https://web-production-dc7bf4e2.up.railway.app",
   },
   {
