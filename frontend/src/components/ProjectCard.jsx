@@ -41,30 +41,44 @@ export function StatusBadge({ status }) {
   );
 }
 
-/** Real screenshot inside a browser frame. Unveils top-to-bottom on scroll, drifts on hover. */
-export function CoverArt({ cover, label, index, className = "h-44" }) {
+/** A screenshot in a browser window, shown whole at its own proportions (never cropped or stretched). */
+export function BrowserFrame({ shot, className = "", eager = false }) {
   return (
-    <div className={`relative overflow-hidden bg-surface-2 ${className}`}>
-      <div className="flex h-7 items-center gap-1.5 border-b border-line bg-surface px-3">
+    <div
+      className={`overflow-hidden rounded-xl border border-line bg-surface shadow-[0_28px_60px_-24px_rgb(11_21_48/0.5)] ${className}`}
+    >
+      <div className="flex h-6 items-center gap-1.5 border-b border-line bg-surface-2 px-3" aria-hidden>
         {["#fb7185", "#fbbf24", "#34d399"].map((c) => (
-          <span key={c} className="h-2 w-2 rounded-full" style={{ background: c }} aria-hidden />
+          <span key={c} className="h-2 w-2 rounded-full" style={{ background: c }} />
         ))}
-        <span className="ml-2 flex-1 truncate font-mono text-[0.62rem] text-subtle">{label}</span>
-        <span className="font-mono text-[0.62rem] text-subtle">{pad(index + 1)}</span>
       </div>
+      <img src={shot.src} alt={shot.alt} loading={eager ? "eager" : "lazy"} decoding="async" className="block h-auto w-full" />
+    </div>
+  );
+}
+
+/**
+ * A product screenshot on a tinted backdrop. The window sits in from the top left and runs off the
+ * right and bottom edges, so the picture fills the space without the screenshot being cropped or
+ * scaled out of shape. `frame` positions and sizes the window.
+ */
+export function ShowcaseArt({ cover, tone, className = "h-44", frame = "left-[6%] top-[12%] w-[100%]" }) {
+  return (
+    <div
+      className={`relative overflow-hidden ${className}`}
+      style={{
+        background: `radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, ${tone} 22%, var(--surface-2)), var(--surface-2) 65%)`,
+      }}
+    >
+      <div className="bg-neural-grid absolute inset-0 opacity-60" aria-hidden />
       <motion.div
-        className="h-[calc(100%-1.75rem)] overflow-hidden"
-        initial={{ clipPath: "inset(0 0 100% 0)" }}
-        whileInView={{ clipPath: "inset(0 0 0% 0)" }}
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-60px" }}
-        transition={{ duration: 1, delay: 0.15, ease: easePremium }}
+        transition={{ duration: 0.8, delay: 0.1, ease: easePremium }}
+        className={`absolute transition-transform duration-700 ease-out group-hover:-translate-y-1 ${frame}`}
       >
-        <img
-          src={cover.src}
-          alt={cover.alt}
-          loading="lazy"
-          className="h-full w-full object-cover object-top transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04]"
-        />
+        <BrowserFrame shot={cover} />
       </motion.div>
     </div>
   );
@@ -188,9 +202,9 @@ function PlaceholderArt({ icon: Icon, tone, index, className = "h-44" }) {
 }
 
 /** Picks the best artwork the project has: screenshot → live workflow → plain. */
-export function ProjectArt({ project, index, className }) {
-  const { cover, architecture, icon, tone, demo, shortTitle, title } = project;
-  if (cover) return <CoverArt cover={cover} label={demo ? new URL(demo).hostname : shortTitle || title} index={index} className={className} />;
+export function ProjectArt({ project, index, className, frame }) {
+  const { cover, architecture, icon, tone } = project;
+  if (cover) return <ShowcaseArt cover={cover} tone={tone} className={className} frame={frame} />;
   if (architecture.length > 1) return <PipelineArt steps={architecture} icon={icon} tone={tone} index={index} className={className} />;
   return <PlaceholderArt icon={icon} tone={tone} index={index} className={className} />;
 }

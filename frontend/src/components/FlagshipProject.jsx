@@ -84,7 +84,12 @@ export default function FlagshipProject({ project, index, reverse }) {
         {!project.cover && project.architecture.length > 1 ? (
           <SystemTrace steps={project.architecture} icon={project.icon} tone={tone} />
         ) : (
-          <ProjectArt project={project} index={index} className="h-60 sm:h-72 lg:h-full lg:min-h-[26rem]" />
+          <ProjectArt
+            project={project}
+            index={index}
+            className="h-64 sm:h-80 lg:h-full lg:min-h-[28rem]"
+            frame="left-[7%] top-[9%] w-[118%] lg:w-[150%]"
+          />
         )}
       </div>
 

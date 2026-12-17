@@ -33,7 +33,8 @@
  * aiFeatures    ["Lead scoring with an LLM", ...]  (also used for "Key features")
  * architecture  ordered workflow steps for the diagram: ["Client", "API", "Agent", "Database"]
  * impact        up to 3 headline numbers: [{ value: "60%", label: "faster reports" }]
- * cover         reference picture on the card: { src: "/projects/doctor.png", alt: "Dashboard" }
+ * cover         main screenshot (full screen, ideally 1440×900), shown whole in a browser frame:
+ *               { src: "/projects/doctor.png", alt: "Dashboard" }. Leave null for no picture.
  *               (without one, the card draws the architecture steps as an animated pipeline)
  * screenshots   [{ src: "/projects/doctor-1.png", alt: "Dashboard" }]  (files in public/projects/)
  * github        repository URL or null
@@ -361,7 +362,7 @@ export const PROJECTS = [
       { value: "3", label: "alert channels: app, email, WhatsApp" },
     ],
     architecture: ["Next.js web app", "Firebase Auth", "NestJS REST API", "Approval & posting services", "PostgreSQL (RLS)"],
-    cover: { src: "/projects/accounting-cover.webp", alt: "Accounting Management System home dashboard" },
+    cover: { src: "/projects/accounting-dashboard.webp", alt: "Home dashboard with revenue, expenses, profit and insights" },
     screenshots: [
       { src: "/projects/accounting-dashboard.webp", alt: "Home dashboard with revenue, expenses, profit and insights" },
       { src: "/projects/accounting-purchase-requests.webp", alt: "Purchase requests with status filters and the approval chain" },

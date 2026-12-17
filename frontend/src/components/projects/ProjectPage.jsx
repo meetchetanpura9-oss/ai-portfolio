@@ -7,7 +7,7 @@ import { PROFILE } from "../../data/profile";
 import PageShell, { Link } from "../site/PageShell";
 import { rememberReturnSection, usePageMeta } from "../site/navigation";
 import { useToast } from "../../hooks/useToast";
-import { CoverArt, StatusBadge } from "../ProjectCard";
+import { BrowserFrame, StatusBadge } from "../ProjectCard";
 import InteractiveTrace from "./InteractiveTrace";
 import { easePremium } from "../../lib/motionVariants";
 
@@ -302,9 +302,12 @@ export default function ProjectPage({ id }) {
 
         {/* ───────── Cover ───────── */}
         {cover && (
-          <div className="mt-12 overflow-hidden rounded-2xl border border-line shadow-[var(--shadow-card)]">
-            <CoverArt cover={cover} label={demo ? new URL(demo).hostname : name} index={at} className="h-[16rem] sm:h-[26rem] lg:h-[32rem]" />
-          </div>
+          <figure
+            className="mt-12 rounded-3xl border border-line p-3 sm:p-6 lg:p-10"
+            style={{ background: `radial-gradient(110% 90% at 0% 0%, color-mix(in srgb, ${tone} 20%, var(--surface-2)), var(--surface-2) 65%)` }}
+          >
+            <BrowserFrame shot={cover} eager className="mx-auto max-w-5xl" />
+          </figure>
         )}
 
         {/* ───────── Body ───────── */}
