@@ -10,6 +10,11 @@ class AnalyticsSummaryItem(BaseModel):
     label: str
     count: int
 
+class AnalyticsDay(BaseModel):
+    date: str
+    views: int
+    visitors: int
+
 class AnalyticsDashboard(BaseModel):
     total_views: int
     unique_visitors: int
@@ -17,3 +22,4 @@ class AnalyticsDashboard(BaseModel):
     browsers: List[AnalyticsSummaryItem]
     devices: List[AnalyticsSummaryItem]
     countries: List[AnalyticsSummaryItem]
+    daily: List[AnalyticsDay] = []

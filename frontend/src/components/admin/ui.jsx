@@ -1,20 +1,35 @@
 /**
- * Small UI kit for the admin panels — same dark glass look as the existing dashboard.
+ * Small UI kit for the admin panels, built on the portfolio's design tokens
+ * (src/styles/theme.css), so it follows the light / dark theme like the public site.
  */
 import { useEffect, useId } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, ChevronLeft, ChevronRight, Loader2, X } from "lucide-react";
+import { PROFILE } from "../../data/profile";
 import { STATUS_TONES } from "./helpers";
+import { CountUp } from "./motion";
+import { EASE, staggerItem, useSpotlight } from "./motionPresets";
 
 const TONES = {
-  emerald: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-  amber: "border-amber-500/30 bg-amber-500/10 text-amber-300",
-  rose: "border-rose-500/30 bg-rose-500/10 text-rose-300",
-  cyan: "border-cyan-500/30 bg-cyan-500/10 text-cyan-300",
-  violet: "border-violet-500/30 bg-violet-500/10 text-violet-300",
-  gray: "border-white/15 bg-white/5 text-gray-300",
+  emerald: "border-brand-emerald/30 bg-brand-emerald/10 text-brand-emerald",
+  amber: "border-brand-amber/30 bg-brand-amber/10 text-brand-amber",
+  rose: "border-brand-rose/30 bg-brand-rose/10 text-brand-rose",
+  cyan: "border-brand-cyan/30 bg-brand-cyan/10 text-brand-cyan",
+  violet: "border-brand-violet/30 bg-brand-violet/10 text-brand-violet",
+  blue: "border-brand-blue/30 bg-brand-blue/10 text-brand-blue",
+  gray: "border-line-strong bg-surface-2 text-ink/80",
 };
+
+/** The portfolio navbar's monogram, so the console reads as part of the same site. */
+export function Monogram({ size = "h-9 w-9", ring = "border-bg-elevated" }) {
+  return (
+    <span aria-hidden className={`relative flex ${size} shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563eb] via-[#4f46e5] to-[#7c3aed] font-display text-sm font-bold text-white shadow-[0_6px_18px_-6px_rgb(79_70_229/0.7)]`}>
+      {PROFILE.initials}
+      <span className={`ac-ping absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 ${ring} bg-brand-emerald`} />
+    </span>
+  );
+}
 
 export function Badge({ tone = "gray", children }) {
   return (
@@ -29,44 +44,75 @@ export function StatusBadge({ status }) {
 }
 
 export function Panel({ title, description, actions, children, className = "" }) {
+  const spotlight = useSpotlight();
   return (
-    <section className={`rounded-2xl border border-white/10 bg-white/[0.015] backdrop-blur-xl ${className}`}>
+    <motion.section
+      onMouseMove={spotlight}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.6, ease: EASE }}
+      className={`ac-card rounded-[1.25rem] border border-line bg-surface shadow-[var(--shadow-card)] transition-[border-color,box-shadow] duration-300 hover:border-line-strong ${className}`}
+    >
       {(title || actions) && (
-        <header className="flex flex-col gap-3 border-b border-white/5 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <header className="flex flex-col gap-3 border-b border-line/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            {title && <h2 className="font-display text-sm font-bold text-white">{title}</h2>}
-            {description && <p className="mt-0.5 text-xs text-gray-500">{description}</p>}
+            {title && <h2 className="font-display text-sm font-bold text-ink">{title}</h2>}
+            {description && <p className="mt-0.5 text-xs text-subtle">{description}</p>}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </header>
       )}
       {children}
-    </section>
+    </motion.section>
   );
 }
 
-export function KpiCard({ label, value, hint, icon: Icon, accent = "text-violet-400", loading }) {
+/** "text-brand-emerald" -> "var(--brand-emerald)": the card's glow follows its accent colour. */
+const toneFromAccent = (accent) => `var(--${accent.replace(/^text-/, "")})`;
+
+export function KpiCard({ label, value, hint, icon: Icon, accent = "text-brand-blue", loading }) {
+  const spotlight = useSpotlight();
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.015] p-5 backdrop-blur-xl transition-colors hover:border-white/20">
+    <motion.div
+      data-kpi={label}
+      variants={staggerItem}
+      whileHover={{ y: -3 }}
+      transition={{ type: "spring", stiffness: 320, damping: 24 }}
+      onMouseMove={spotlight}
+      style={{ "--tone": toneFromAccent(accent) }}
+      className="ac-card ac-orbit group rounded-[1.25rem] border border-line bg-surface p-5 shadow-[var(--shadow-card)] transition-[box-shadow] duration-300 hover:shadow-[var(--shadow-card-hover)]"
+    >
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[11px] font-bold uppercase tracking-widest text-gray-500">{label}</span>
-        {Icon && <Icon size={17} className={accent} aria-hidden />}
+        <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-subtle">{label}</span>
+        {Icon && (
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-line bg-surface-2 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
+            <Icon size={16} className={accent} aria-hidden />
+          </span>
+        )}
       </div>
       {loading ? (
-        <div className="mt-3 h-7 w-16 animate-pulse rounded-md bg-white/10" />
+        <div className="ac-shimmer mt-3 h-8 w-20 rounded-md" />
       ) : (
-        <p className="mt-2 text-2xl font-black tabular-nums text-white">{value}</p>
+        <p className="mt-2 font-display text-[1.7rem] font-bold leading-tight tracking-tight tabular-nums text-ink">
+          <CountUp value={value} />
+        </p>
       )}
-      {hint && <p className="mt-1 text-[11px] text-gray-500">{hint}</p>}
-    </div>
+      {hint && <p className="mt-1 text-[11px] leading-snug text-subtle">{hint}</p>}
+      <span aria-hidden className="absolute inset-x-5 bottom-0 h-px origin-left scale-x-0 bg-[linear-gradient(90deg,var(--tone),var(--brand-cyan),transparent)] transition-transform duration-500 group-hover:scale-x-100" />
+    </motion.div>
   );
 }
 
+/** The portfolio's primary-button gradient (.btn-primary). Fixed colours, so white text works in both themes. */
+export const PRIMARY_FILL =
+  "border-transparent bg-[linear-gradient(100deg,#2563eb_0%,#4f46e5_55%,#7c3aed_100%)] text-white shadow-[0_8px_24px_-12px_rgb(37_99_235/0.65)] hover:brightness-110";
+
 const BUTTONS = {
-  primary: "border-violet-500/40 bg-violet-600/80 text-white hover:bg-violet-600",
-  secondary: "border-white/10 bg-white/5 text-gray-200 hover:border-white/25 hover:text-white",
-  danger: "border-rose-500/40 bg-rose-600/20 text-rose-200 hover:bg-rose-600/35",
-  ghost: "border-transparent text-gray-400 hover:bg-white/5 hover:text-white",
+  primary: `${PRIMARY_FILL} ac-shine`,
+  secondary: "border-line-strong bg-surface text-ink hover:border-brand-blue hover:text-brand-blue",
+  danger: "border-brand-rose/40 bg-brand-rose/20 text-brand-rose hover:bg-brand-rose/35",
+  ghost: "border-transparent text-muted hover:bg-surface-2 hover:text-ink",
 };
 
 export function Button({ variant = "secondary", icon: Icon, loading, children, className = "", ...props }) {
@@ -75,7 +121,7 @@ export function Button({ variant = "secondary", icon: Icon, loading, children, c
       type="button"
       {...props}
       disabled={props.disabled || loading}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${BUTTONS[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-[color,background-color,border-color,filter,transform] duration-200 enabled:hover:-translate-y-px enabled:active:translate-y-0 enabled:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/40 disabled:cursor-not-allowed disabled:opacity-50 ${BUTTONS[variant]} ${className}`}
     >
       {loading ? <Loader2 size={14} className="animate-spin" aria-hidden /> : Icon ? <Icon size={14} aria-hidden /> : null}
       {children}
@@ -83,14 +129,14 @@ export function Button({ variant = "secondary", icon: Icon, loading, children, c
   );
 }
 
-const FIELD = "w-full rounded-xl border border-white/10 bg-[#070b17] px-3.5 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-gray-600 focus:border-violet-500/50";
+const FIELD = "w-full rounded-xl border border-line bg-bg-elevated px-3.5 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-subtle/70 focus:border-brand-blue/60 focus:ring-2 focus:ring-brand-blue/15";
 
 export function Field({ label, hint, error, children }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-gray-400">{label}</span>
+      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-muted">{label}</span>
       {children}
-      {error ? <span className="mt-1 block text-[11px] text-rose-300">{error}</span> : hint ? <span className="mt-1 block text-[11px] text-gray-500">{hint}</span> : null}
+      {error ? <span className="mt-1 block text-[11px] text-brand-rose">{error}</span> : hint ? <span className="mt-1 block text-[11px] text-subtle">{hint}</span> : null}
     </label>
   );
 }
@@ -113,11 +159,11 @@ export function Select({ children, ...props }) {
 
 export function SkeletonRows({ rows = 5, columns = 4 }) {
   return (
-    <div className="divide-y divide-white/5" aria-busy="true" aria-label="Loading">
+    <div className="divide-y divide-line/70" aria-busy="true" aria-label="Loading">
       {Array.from({ length: rows }).map((_, r) => (
         <div key={r} className="flex items-center gap-4 px-5 py-4">
           {Array.from({ length: columns }).map((__, c) => (
-            <div key={c} className="h-3 flex-1 animate-pulse rounded bg-white/10" style={{ maxWidth: c === 0 ? "38%" : "18%" }} />
+            <div key={c} className="ac-shimmer h-3 flex-1 rounded" style={{ maxWidth: c === 0 ? "38%" : "18%", animationDelay: `${r * 0.08}s` }} />
           ))}
         </div>
       ))}
@@ -127,16 +173,22 @@ export function SkeletonRows({ rows = 5, columns = 4 }) {
 
 export function EmptyState({ icon: Icon, title, children, action }) {
   return (
-    <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: EASE }}
+      className="flex flex-col items-center gap-3 px-6 py-14 text-center"
+    >
       {Icon && (
-        <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-gray-400">
+        <span className="relative mb-1 flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-surface-2 text-brand-blue">
+          <span aria-hidden className="ac-orbit-ring" />
           <Icon size={20} aria-hidden />
         </span>
       )}
-      <p className="text-sm font-semibold text-white">{title}</p>
-      {children && <p className="max-w-md text-xs leading-relaxed text-gray-500">{children}</p>}
+      <p className="text-sm font-semibold text-ink">{title}</p>
+      {children && <p className="max-w-md text-xs leading-relaxed text-subtle">{children}</p>}
       {action}
-    </div>
+    </motion.div>
   );
 }
 
@@ -153,7 +205,7 @@ export function Pagination({ page, pageSize, total, onChange }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (total <= pageSize) return null;
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-white/5 px-5 py-3 text-xs text-gray-500">
+    <div className="flex items-center justify-between gap-3 border-t border-line/70 px-5 py-3 text-xs text-subtle">
       <span>
         {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of {total.toLocaleString()}
       </span>
@@ -172,7 +224,7 @@ export function Pagination({ page, pageSize, total, onChange }) {
   );
 }
 
-/** Dark modal used for editors, previews and confirmations. Escape and backdrop close it. */
+/** Modal used for editors, previews and confirmations. Escape and backdrop close it. */
 export function Dialog({ open, onClose, title, children, footer, size = "md" }) {
   const titleId = useId();
   useEffect(() => {
@@ -192,27 +244,27 @@ export function Dialog({ open, onClose, title, children, footer, size = "md" }) 
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} aria-hidden />
+          <div className="absolute inset-0 bg-[color-mix(in_srgb,var(--bg)_55%,transparent)] backdrop-blur-md" onClick={onClose} aria-hidden />
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            initial={{ y: 24, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 16, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className={`relative flex max-h-[94vh] w-full ${widths[size]} flex-col overflow-hidden rounded-t-2xl border border-white/10 bg-[#0a0f1f] text-white shadow-2xl sm:rounded-2xl`}
+            initial={{ y: 28, opacity: 0, scale: 0.97 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: 16, opacity: 0, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 340, damping: 30 }}
+            className={`relative flex max-h-[94vh] w-full ${widths[size]} flex-col overflow-hidden rounded-t-2xl border border-line bg-surface text-ink shadow-[0_30px_80px_-24px_rgb(0_0_0/0.45)] sm:rounded-2xl`}
           >
-            <div className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4">
+            <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
               <h3 id={titleId} className="truncate font-display text-base font-bold">
                 {title}
               </h3>
-              <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-gray-400 hover:bg-white/10 hover:text-white">
+              <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-muted transition-[color,background-color,transform] duration-200 hover:rotate-90 hover:bg-line hover:text-ink">
                 <X size={17} aria-hidden />
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">{children}</div>
-            {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-white/10 px-5 py-3.5">{footer}</div>}
+            {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3.5">{footer}</div>}
           </motion.div>
         </motion.div>
       )}
@@ -239,7 +291,7 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, children, confi
         </>
       }
     >
-      <div className="text-sm leading-relaxed text-gray-300">{children}</div>
+      <div className="text-sm leading-relaxed text-ink/80">{children}</div>
     </Dialog>
   );
 }
@@ -251,7 +303,7 @@ export function EmailPreview({ html, className = "" }) {
       title="Email preview"
       sandbox=""
       srcDoc={html || ""}
-      className={`w-full rounded-xl border border-white/10 bg-white ${className}`}
+      className={`w-full rounded-xl border border-line bg-white ${className}`}
     />
   );
 }

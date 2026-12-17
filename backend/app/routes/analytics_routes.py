@@ -1,6 +1,7 @@
 import json
 import logging
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from typing import List
 from fastapi import APIRouter, Depends, BackgroundTasks, Request
 from sqlalchemy import func
@@ -9,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.database.db import get_db
 from app.models.analytics_model import Analytics
 from app.models.contact_model import Contact
-from app.schemas.analytics_schema import AnalyticsTrack, AnalyticsDashboard, AnalyticsSummaryItem
+from app.schemas.analytics_schema import AnalyticsTrack, AnalyticsDashboard, AnalyticsDay, AnalyticsSummaryItem
 from app.services.auth_service import get_current_user
 from app.models.user_model import User
 
@@ -75,14 +76,42 @@ def track_visitor(
         visited_page=payload.visited_page,
         country="Unknown" # Populated asynchronously
     )
-    db.add(analytics)
-    db.commit()
-    db.refresh(analytics)
+    try:
+        db.add(analytics)
+        db.commit()
+        db.refresh(analytics)
+    except Exception as exc:
+        db.rollback()
+        logger.error("Analytics not recorded (database unavailable): %s", exc)
+        return {"status": "skipped"}
     
     # Queue geo-lookup in a background task
     background_tasks.add_task(resolve_ip_country, ip, analytics.id)
     
     return {"status": "logged"}
+
+TRAFFIC_DAYS = 14
+
+
+def _daily_traffic(db: Session, days: int = TRAFFIC_DAYS) -> List[AnalyticsDay]:
+    """Page views and unique visitor IPs per UTC day, zero-filled, oldest first."""
+    first = datetime.now(timezone.utc).date() - timedelta(days=days - 1)
+    since = datetime(first.year, first.month, first.day, tzinfo=timezone.utc)
+    day = func.date(Analytics.timestamp)
+    rows = (
+        db.query(day, func.count(Analytics.id), func.count(func.distinct(Analytics.visitor_ip)))
+        .filter(Analytics.timestamp >= since)
+        .group_by(day)
+        .all()
+    )
+    by_day = {str(d)[:10]: (views, visitors) for d, views, visitors in rows if d is not None}
+    out = []
+    for offset in range(days):
+        key = (first + timedelta(days=offset)).isoformat()
+        views, visitors = by_day.get(key, (0, 0))
+        out.append(AnalyticsDay(date=key, views=views, visitors=visitors))
+    return out
+
 
 @router.get("/summary", response_model=AnalyticsDashboard, summary="Retrieve analytics dashboard summary")
 def get_analytics_summary(
@@ -119,5 +148,6 @@ def get_analytics_summary(
         conversion_rate=conversion_rate,
         browsers=get_breakdown(Analytics.browser),
         devices=get_breakdown(Analytics.device),
-        countries=get_breakdown(Analytics.country)
+        countries=get_breakdown(Analytics.country),
+        daily=_daily_traffic(db),
     )

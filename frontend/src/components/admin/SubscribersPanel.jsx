@@ -3,17 +3,26 @@ import { Ban, Download, MailCheck, RefreshCw, Search, UserMinus, Users } from "l
 import { adminDownload, adminError, adminGet, adminPatch, adminPost } from "../../lib/adminApi";
 import { useToast } from "../../hooks/useToast";
 import { formatDate } from "./helpers";
-import { Button, ConfirmDialog, Dialog, EmptyState, KpiCard, Pagination, Panel, Select, SkeletonRows, StatusBadge, TextInput } from "./ui";
+import { Badge, Button, ConfirmDialog, Dialog, EmptyState, KpiCard, Pagination, Panel, Select, SkeletonRows, StatusBadge, TextInput } from "./ui";
+import { Stagger } from "./motion";
 
 const PAGE_SIZE = 20;
 
 function Row({ label, children }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-white/5 py-2.5 text-xs last:border-0">
-      <span className="shrink-0 text-gray-500">{label}</span>
-      <span className="min-w-0 break-words text-right font-medium text-gray-200">{children}</span>
+    <div className="flex items-start justify-between gap-4 border-b border-line/70 py-2.5 text-xs last:border-0">
+      <span className="shrink-0 text-subtle">{label}</span>
+      <span className="min-w-0 break-words text-right font-medium text-ink">{children}</span>
     </div>
   );
+}
+
+/** Whether Resend's copy of this contact matches ours. Only confirmed contacts are ever sent to Resend. */
+function SyncState({ subscriber: s }) {
+  if (s.resend_sync_pending) return <Badge tone="amber">Sync pending</Badge>;
+  if (s.in_resend) return <Badge tone="emerald">Synced</Badge>;
+  if (s.status === "active") return <Badge tone="amber">Not synced</Badge>;
+  return <span className="text-subtle/70" title="Only confirmed subscribers are sent to Resend">Not in Resend</span>;
 }
 
 export default function SubscribersPanel() {
@@ -93,6 +102,7 @@ export default function SubscribersPanel() {
     try {
       const result = await adminPost("/admin/newsletter/subscribers/sync");
       toast(result.remaining ? `Synced ${result.synced}; ${result.remaining} still pending — run it again.` : `Resend is up to date (${result.synced} synced).`, result.remaining ? "info" : "success");
+      load();
     } catch (err) {
       toast(adminError(err, "Sync failed."), "error");
     } finally {
@@ -110,12 +120,13 @@ export default function SubscribersPanel() {
 
   return (
     <div className="mt-8 space-y-6">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <Stagger className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <KpiCard loading={!counts} label="Total" value={counts?.total.toLocaleString()} icon={Users} />
-        <KpiCard loading={!counts} label="Active" value={counts?.active.toLocaleString()} icon={MailCheck} accent="text-emerald-400" />
-        <KpiCard loading={!counts} label="Pending" value={counts?.pending.toLocaleString()} icon={RefreshCw} accent="text-amber-400" />
-        <KpiCard loading={!counts} label="Unsubscribed" value={counts ? (counts.unsubscribed + counts.suppressed).toLocaleString() : ""} icon={UserMinus} accent="text-rose-400" />
-      </div>
+        <KpiCard loading={!counts} label="Active" value={counts?.active.toLocaleString()} hint="Receive campaigns" icon={MailCheck} accent="text-brand-emerald" />
+        <KpiCard loading={!counts} label="Pending" value={counts?.pending.toLocaleString()} hint="Not confirmed yet" icon={RefreshCw} accent="text-brand-amber" />
+        <KpiCard loading={!counts} label="Unsubscribed" value={counts?.unsubscribed.toLocaleString()} icon={UserMinus} accent="text-muted" />
+        <KpiCard loading={!counts} label="Suppressed" value={counts?.suppressed.toLocaleString()} hint="Never emailed again" icon={Ban} accent="text-brand-rose" />
+      </Stagger>
 
       <Panel
         title="Newsletter subscribers"
@@ -132,14 +143,14 @@ export default function SubscribersPanel() {
         }
       >
         <form
-          className="flex flex-col gap-3 border-b border-white/5 px-5 py-4 md:flex-row"
+          className="flex flex-col gap-3 border-b border-line/70 px-5 py-4 md:flex-row"
           onSubmit={(e) => {
             e.preventDefault();
             update({ search: searchText.trim() });
           }}
         >
           <div className="relative flex-1">
-            <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" aria-hidden />
+            <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-subtle" aria-hidden />
             <TextInput value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="Search by email…" aria-label="Search by email" className="pl-10" />
           </div>
           <Select value={query.status} onChange={(e) => update({ status: e.target.value })} aria-label="Filter by status" className="md:w-44">
@@ -166,8 +177,8 @@ export default function SubscribersPanel() {
           </EmptyState>
         ) : (
           <div className={`overflow-x-auto transition-opacity ${loading ? "opacity-50" : ""}`}>
-            <table className="w-full min-w-[900px] border-collapse text-left text-xs text-gray-300">
-              <thead className="border-b border-white/10 bg-white/[0.02] text-[10px] font-bold uppercase tracking-wider text-gray-400">
+            <table className="w-full min-w-[1020px] border-collapse text-left text-xs text-ink/80">
+              <thead className="border-b border-line bg-surface text-[10px] font-bold uppercase tracking-wider text-muted">
                 <tr>
                   <th className="px-5 py-3">Email</th>
                   <th className="px-5 py-3">Status</th>
@@ -176,29 +187,33 @@ export default function SubscribersPanel() {
                   <th className="px-5 py-3">Signed up</th>
                   <th className="px-5 py-3">Confirmed</th>
                   <th className="px-5 py-3">Unsubscribed</th>
+                  <th className="px-5 py-3">Resend</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-line/70">
                 {items.map((s) => (
-                  <tr key={s.id} onClick={() => openDetail(s.id)} className="cursor-pointer transition-colors hover:bg-white/[0.02]">
-                    <td className="px-5 py-3.5 font-semibold text-white">{s.email}</td>
+                  <tr key={s.id} onClick={() => openDetail(s.id)} className="cursor-pointer transition-colors hover:bg-surface-2/60">
+                    <td className="px-5 py-3.5 font-semibold text-ink">{s.email}</td>
                     <td className="px-5 py-3.5">
                       <StatusBadge status={s.status} />
                     </td>
-                    <td className="px-5 py-3.5">{s.consent_given ? <span className="text-emerald-300">Given · {formatDate(s.consent_timestamp)}</span> : <span className="text-amber-300">Not recorded</span>}</td>
-                    <td className="px-5 py-3.5 text-gray-400">{s.subscription_source || "—"}</td>
-                    <td className="px-5 py-3.5 font-mono text-[11px] text-gray-500">{formatDate(s.created_at)}</td>
-                    <td className="px-5 py-3.5 font-mono text-[11px] text-gray-500">
-                      {s.confirmed_at ? formatDate(s.confirmed_at) : <span className="font-sans text-gray-600">{s.status === "pending" ? "Awaiting" : "—"}</span>}
+                    <td className="px-5 py-3.5">{s.consent_given ? <span className="text-brand-emerald">Given · {formatDate(s.consent_timestamp)}</span> : <span className="text-brand-amber">Not recorded</span>}</td>
+                    <td className="px-5 py-3.5 text-muted">{s.subscription_source || "—"}</td>
+                    <td className="px-5 py-3.5 font-mono text-[11px] text-subtle">{formatDate(s.created_at)}</td>
+                    <td className="px-5 py-3.5 font-mono text-[11px] text-subtle">
+                      {s.confirmed_at ? formatDate(s.confirmed_at) : <span className="font-sans text-subtle/70">{s.status === "pending" ? "Awaiting" : "—"}</span>}
                     </td>
-                    <td className="px-5 py-3.5 font-mono text-[11px] text-gray-500">
+                    <td className="px-5 py-3.5 font-mono text-[11px] text-subtle">
                       {s.unsubscribed_at ? (
                         <span title={`Source: ${s.unsubscribe_source || "unknown"}`}>
-                          {formatDate(s.unsubscribed_at)} <span className="font-sans text-gray-600">· {s.unsubscribe_source || "unknown"}</span>
+                          {formatDate(s.unsubscribed_at)} <span className="font-sans text-subtle/70">· {s.unsubscribe_source || "unknown"}</span>
                         </span>
                       ) : (
                         "—"
                       )}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <SyncState subscriber={s} />
                     </td>
                   </tr>
                 ))}
@@ -249,20 +264,22 @@ export default function SubscribersPanel() {
               <Row label="Confirmed">{formatDate(detail.confirmed_at, true)}</Row>
               <Row label="Welcome email">{formatDate(detail.welcome_sent_at, true)}</Row>
               <Row label="Last unsubscribed">{detail.unsubscribed_at ? `${formatDate(detail.unsubscribed_at, true)} (${detail.unsubscribe_source || "unknown"})` : "—"}</Row>
-              <Row label="In Resend audience">{detail.in_resend ? (detail.resend_sync_pending ? "Yes — sync pending" : "Yes") : "No"}</Row>
+              <Row label="Resend sync">
+                <SyncState subscriber={detail} />
+              </Row>
             </div>
             <div>
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-400">Recent campaign activity</p>
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-muted">Recent campaign activity</p>
               {detail.recent_events.length === 0 ? (
-                <p className="text-xs text-gray-500">No delivery events recorded for this subscriber.</p>
+                <p className="text-xs text-subtle">No delivery events recorded for this subscriber.</p>
               ) : (
                 <ul className="space-y-1.5 text-xs">
                   {detail.recent_events.map((e, i) => (
-                    <li key={i} className="flex justify-between gap-3 text-gray-300">
+                    <li key={i} className="flex justify-between gap-3 text-ink/80">
                       <span>
-                        <span className="font-semibold capitalize text-white">{e.event_type.replace("_", " ")}</span> · {e.campaign || "campaign"}
+                        <span className="font-semibold capitalize text-ink">{e.event_type.replace("_", " ")}</span> · {e.campaign || "campaign"}
                       </span>
-                      <span className="shrink-0 font-mono text-[11px] text-gray-500">{formatDate(e.occurred_at, true)}</span>
+                      <span className="shrink-0 font-mono text-[11px] text-subtle">{formatDate(e.occurred_at, true)}</span>
                     </li>
                   ))}
                 </ul>
@@ -283,7 +300,7 @@ export default function SubscribersPanel() {
       >
         {confirm && (
           <>
-            <p className="font-semibold text-white">{confirm.subscriber.email}</p>
+            <p className="font-semibold text-ink">{confirm.subscriber.email}</p>
             <p className="mt-2">{CONFIRM_COPY[confirm.action].body}</p>
           </>
         )}

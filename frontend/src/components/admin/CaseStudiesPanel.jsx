@@ -198,10 +198,10 @@ function CaseStudyEditor({ studyId, categories, onClose, onSaved, onCreateNewsle
       title={meta ? `Edit: ${meta.title}` : "New case study"}
       footer={
         <>
-          <span className="mr-auto text-[11px] text-gray-500">{dirty ? "Unsaved changes" : meta ? "All changes saved" : ""}</span>
+          <span className="mr-auto text-[11px] text-subtle">{dirty ? "Unsaved changes" : meta ? "All changes saved" : ""}</span>
           {published && (
             <>
-              <a href={`/case-studies/${meta.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-semibold text-gray-200 hover:border-white/25 hover:text-white">
+              <a href={`/case-studies/${meta.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-xs font-semibold text-ink hover:border-line-strong hover:text-ink">
                 <ExternalLink size={14} aria-hidden /> View page
               </a>
               <Button icon={Mail} onClick={createNewsletter} loading={busy === "newsletter"} disabled={dirty} title={dirty ? "Save first" : "Creates a draft only — nothing is sent"}>
@@ -223,7 +223,7 @@ function CaseStudyEditor({ studyId, categories, onClose, onSaved, onCreateNewsle
       ) : (
         <div className="space-y-6">
           {meta && (
-            <div className="flex flex-wrap items-center gap-2 text-[11px] text-gray-500">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-subtle">
               <StatusBadge status={meta.status} />
               {meta.published_at && <span>Published {formatDate(meta.published_at)}</span>}
               <span>· Updated {formatDate(meta.updated_at, true)}</span>
@@ -261,7 +261,7 @@ function CaseStudyEditor({ studyId, categories, onClose, onSaved, onCreateNewsle
           </Field>
 
           <div className="space-y-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Sections (Markdown) — fill at least one</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Sections (Markdown) — fill at least one</p>
             <div className="grid gap-4 lg:grid-cols-2">
               {SECTIONS.map(([key, label]) => (
                 <Field key={key} label={label}>
@@ -308,8 +308,8 @@ function CaseStudyEditor({ studyId, categories, onClose, onSaved, onCreateNewsle
             </Field>
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2.5 text-sm text-gray-200">
-            <input type="checkbox" checked={form.featured} onChange={set("featured")} className="accent-violet-500" />
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink">
+            <input type="checkbox" checked={form.featured} onChange={set("featured")} className="accent-brand-blue" />
             Feature this case study (listed first)
           </label>
 
@@ -383,14 +383,14 @@ export default function CaseStudiesPanel({ onCreateNewsletter }) {
         }
       >
         <form
-          className="flex flex-col gap-2 border-b border-white/5 px-5 py-3 sm:flex-row"
+          className="flex flex-col gap-2 border-b border-line/70 px-5 py-3 sm:flex-row"
           onSubmit={(e) => {
             e.preventDefault();
             setQuery((q) => ({ ...q, page: 1, search: searchText.trim() }));
           }}
         >
           <div className="relative flex-1">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" aria-hidden />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-subtle" aria-hidden />
             <TextInput value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="Search by title…" className="pl-9" aria-label="Search case studies" />
           </div>
           <Select value={query.status} onChange={(e) => setQuery((q) => ({ ...q, page: 1, status: e.target.value }))} className="sm:max-w-[180px]" aria-label="Filter by status">
@@ -417,8 +417,8 @@ export default function CaseStudiesPanel({ onCreateNewsletter }) {
           </EmptyState>
         ) : (
           <div className={`overflow-x-auto transition-opacity ${loading ? "opacity-50" : ""}`}>
-            <table className="w-full min-w-[720px] border-collapse text-left text-xs text-gray-300">
-              <thead className="border-b border-white/10 bg-white/[0.02] text-[10px] font-bold uppercase tracking-wider text-gray-400">
+            <table className="w-full min-w-[720px] border-collapse text-left text-xs text-ink/80">
+              <thead className="border-b border-line bg-surface text-[10px] font-bold uppercase tracking-wider text-muted">
                 <tr>
                   <th className="px-5 py-3">Case study</th>
                   <th className="px-5 py-3">Category</th>
@@ -427,14 +427,14 @@ export default function CaseStudiesPanel({ onCreateNewsletter }) {
                   <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-line/70">
                 {items.map((s) => (
-                  <tr key={s.id} className="transition-colors hover:bg-white/[0.02]">
+                  <tr key={s.id} className="transition-colors hover:bg-surface-2/60">
                     <td className="max-w-[340px] px-5 py-3.5">
-                      <button type="button" onClick={() => setEditing({ id: s.id })} className="block max-w-full truncate text-left font-semibold text-white hover:text-violet-300">
+                      <button type="button" onClick={() => setEditing({ id: s.id })} className="block max-w-full truncate text-left font-semibold text-ink hover:text-brand-blue">
                         {s.title}
                       </button>
-                      <span className="block truncate font-mono text-[11px] text-gray-500">/case-studies/{s.slug}</span>
+                      <span className="block truncate font-mono text-[11px] text-subtle">/case-studies/{s.slug}</span>
                     </td>
                     <td className="px-5 py-3.5">{s.category || "—"}</td>
                     <td className="px-5 py-3.5">
@@ -443,14 +443,14 @@ export default function CaseStudiesPanel({ onCreateNewsletter }) {
                         {s.featured && <Badge tone="violet">featured</Badge>}
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 font-mono text-[11px] text-gray-500">{formatDate(s.updated_at)}</td>
+                    <td className="px-5 py-3.5 font-mono text-[11px] text-subtle">{formatDate(s.updated_at)}</td>
                     <td className="px-5 py-3.5">
                       <div className="flex justify-end gap-1">
                         <Button variant="ghost" icon={Pencil} onClick={() => setEditing({ id: s.id })}>
                           Edit
                         </Button>
                         {s.status === "published" && (
-                          <a href={`/case-studies/${s.slug}`} target="_blank" rel="noreferrer" title="View public page" className="inline-flex items-center rounded-xl px-3 py-2 text-gray-400 hover:bg-white/5 hover:text-white">
+                          <a href={`/case-studies/${s.slug}`} target="_blank" rel="noreferrer" title="View public page" className="inline-flex items-center rounded-xl px-3 py-2 text-muted hover:bg-surface-2 hover:text-ink">
                             <ExternalLink size={14} aria-hidden />
                           </a>
                         )}

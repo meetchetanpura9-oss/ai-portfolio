@@ -192,3 +192,6 @@ def test_visitor_tracking_and_analytics(client):
     r = client.get("/analytics/summary", headers=_login(client))
     assert r.status_code == 200, r.text
     assert r.json()["total_views"] >= 1
+    daily = r.json()["daily"]
+    assert len(daily) == 14 and daily[-1]["views"] >= 1 and daily[-1]["visitors"] >= 1
+    assert [d["date"] for d in daily] == sorted(d["date"] for d in daily)
