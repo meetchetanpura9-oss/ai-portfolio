@@ -1,145 +1,85 @@
-import { Fragment, useCallback, useMemo, useState } from "react";
-import { ArchSection } from "./ui/TextEffects";
-import { ArrowRight, ChevronDown, ExternalLink, ImageIcon } from "lucide-react";
+import { useEffect } from "react";
+import { motion } from "framer-motion";
+import { ArrowUpRight, ExternalLink } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
-import { PROJECTS, PROJECT_CATEGORIES } from "../data/projects";
+import { ArchSection } from "./ui/TextEffects";
+import { PROJECTS, hasProjectPage } from "../data/projects";
 import SectionHeader from "./ui/SectionHeader";
 import Reveal from "./ui/Reveal";
-import Modal from "./ui/Modal";
-import ProjectCard from "./ProjectCard";
+import ProjectCard, { ProjectPageLink } from "./ProjectCard";
+import FlagshipProject from "./FlagshipProject";
+import { takeReturnSection } from "./site/navigation";
+import { easePremium } from "../lib/motionVariants";
 
-function Pending({ children = "Details coming soon." }) {
-  return <p className="rounded-xl border border-dashed border-line-strong px-4 py-3 text-sm italic text-subtle">{children}</p>;
-}
-
-function Block({ title, children }) {
+/** Small mono heading that introduces each tier. */
+function TierLabel({ index, children, note }) {
   return (
-    <section className="space-y-3">
-      <h4 className="font-mono text-xs uppercase tracking-wider text-subtle">{title}</h4>
-      {children}
-    </section>
-  );
-}
-
-function CaseStudy({ project }) {
-  const { overview, problem, solution, tech, aiFeatures, architecture, screenshots, github, demo, tone } = project;
-  return (
-    <div className="space-y-8">
-      <Block title="Overview">{overview ? <p className="leading-relaxed text-muted">{overview}</p> : <Pending />}</Block>
-
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <Block title="Problem">{problem ? <p className="text-sm leading-relaxed text-muted">{problem}</p> : <Pending />}</Block>
-        <Block title="Solution">{solution ? <p className="text-sm leading-relaxed text-muted">{solution}</p> : <Pending />}</Block>
-      </div>
-
-      <Block title="Architecture / workflow">
-        {architecture.length ? (
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-bg p-4">
-            {architecture.map((node, i) => (
-              <Fragment key={node}>
-                <span
-                  className="rounded-lg border bg-surface px-3 py-2 text-sm font-medium text-ink"
-                  style={{ borderColor: `color-mix(in srgb, ${tone} 40%, var(--line))` }}
-                >
-                  {node}
-                </span>
-                {i < architecture.length - 1 && <ArrowRight size={16} className="text-subtle" aria-hidden />}
-              </Fragment>
-            ))}
-          </div>
-        ) : (
-          <Pending>Architecture diagram coming soon.</Pending>
-        )}
-      </Block>
-
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <Block title="Technologies">
-          {tech.length ? (
-            <ul className="flex flex-wrap gap-2">
-              {tech.map((t) => (
-                <li key={t} className="chip">
-                  {t}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Pending />
-          )}
-        </Block>
-        <Block title="Key features">
-          {aiFeatures.length ? (
-            <ul className="space-y-2">
-              {aiFeatures.map((f) => (
-                <li key={f} className="flex gap-2.5 text-sm text-muted">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: tone }} aria-hidden />
-                  {f}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Pending />
-          )}
-        </Block>
-      </div>
-
-      <Block title="Screenshots">
-        {screenshots.length ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {screenshots.map((s) => (
-              <img key={s.src} src={s.src} alt={s.alt} loading="lazy" className="w-full rounded-xl border border-line" />
-            ))}
-          </div>
-        ) : (
-          <div className="flex h-32 items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong text-sm text-subtle">
-            <ImageIcon size={18} aria-hidden /> Screenshots coming soon
-          </div>
-        )}
-      </Block>
-
-      <div className="flex flex-wrap gap-3 border-t border-line pt-6">
-        {github ? (
-          <a href={github} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-            <FaGithub aria-hidden /> View on GitHub
-          </a>
-        ) : (
-          <span className="btn btn-ghost cursor-not-allowed opacity-60">
-            <FaGithub aria-hidden /> GitHub link coming soon
-          </span>
-        )}
-        {demo && (
-          <a href={demo} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-            <ExternalLink size={16} aria-hidden /> Live demo
-          </a>
-        )}
-      </div>
+    <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-line pb-3">
+      <h3 className="font-mono text-xs uppercase tracking-wider text-ink">
+        <span className="text-subtle">{index} /</span> {children}
+      </h3>
+      {note && <p className="hidden text-xs text-subtle sm:block">{note}</p>}
     </div>
   );
 }
 
-const ALL = "All";
-const INITIAL = 6;
+/** Archive tier: one line per project. Rows with a page or a link are actionable; the rest are plain. */
+function ArchiveRow({ project }) {
+  const { title, shortTitle, category, overview, tech, github, demo, icon: Icon, tone } = project;
+  const hasPage = hasProjectPage(project);
+  const href = demo || github;
 
-/** Featured first, then the rest in data order. */
-const ORDERED = [...PROJECTS.filter((p) => p.featured), ...PROJECTS.filter((p) => !p.featured)];
+  const body = (
+    <>
+      <span
+        className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface sm:flex"
+        style={{ color: tone }}
+        aria-hidden
+      >
+        <Icon size={16} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium text-ink">{shortTitle || title}</span>
+        {overview && <span className="mt-0.5 block truncate text-sm text-muted">{overview}</span>}
+      </span>
+      <span className="hidden w-40 shrink-0 font-mono text-[0.68rem] uppercase tracking-wider text-subtle md:block">{category}</span>
+      <span className="hidden w-44 shrink-0 truncate text-sm text-muted lg:block">{tech.slice(0, 2).join(" · ")}</span>
+      <span className="flex w-6 shrink-0 justify-end text-subtle transition-colors group-hover:text-brand-blue" aria-hidden>
+        {hasPage ? <ArrowUpRight size={16} /> : href ? (github && !demo ? <FaGithub /> : <ExternalLink size={15} />) : null}
+      </span>
+    </>
+  );
+
+  const row = "group flex items-center gap-4 px-2 py-4 sm:px-4";
+  return (
+    <li className="border-b border-line last:border-b-0">
+      {hasPage ? (
+        <ProjectPageLink project={project} className={`${row} transition-colors hover:bg-surface-2`}>
+          {body}
+        </ProjectPageLink>
+      ) : href ? (
+        <a href={href} target="_blank" rel="noopener noreferrer" className={`${row} transition-colors hover:bg-surface-2`}>
+          {body}
+        </a>
+      ) : (
+        <div className={row}>{body}</div>
+      )}
+    </li>
+  );
+}
+
+const tier = (t) => PROJECTS.filter((p) => p.tier === t);
+const FLAGSHIP = tier("flagship");
+const CASES = tier("case");
+const ARCHIVE = tier("archive");
 
 export default function Projects() {
-  const [open, setOpen] = useState(null);
-  const [filter, setFilter] = useState(ALL);
-  const [expanded, setExpanded] = useState(false);
-  const close = useCallback(() => setOpen(null), []);
-
-  const counts = useMemo(() => {
-    const c = {};
-    PROJECTS.forEach((p) => {
-      c[p.category] = (c[p.category] ?? 0) + 1;
-    });
-    return c;
+  // Coming back from a project page (back link or browser Back): land on this section, not the top.
+  useEffect(() => {
+    if (takeReturnSection() !== "projects") return undefined;
+    const id = requestAnimationFrame(() => document.getElementById("projects")?.scrollIntoView({ behavior: "instant" }));
+    return () => cancelAnimationFrame(id);
   }, []);
-
-  const tabs = [ALL, ...PROJECT_CATEGORIES.filter((t) => counts[t])];
-  const filtered = filter === ALL ? ORDERED : ORDERED.filter((p) => p.category === filter);
-  const visible = expanded ? filtered : filtered.slice(0, INITIAL);
-  const hidden = filtered.length - visible.length;
 
   return (
     <ArchSection id="projects" aria-labelledby="projects-title" className="section bg-bg-elevated">
@@ -150,59 +90,61 @@ export default function Projects() {
           label="projects"
           title="Selected"
           highlight="work"
-          lead={`${PROJECTS.length} projects across AI agents, data analytics and business software. Open any project for the full case study.`}
+          lead="Systems I've designed, built and shipped, from AI agents to business software that runs in production. Each one starts from a real business problem."
         />
 
-        <Reveal>
-          <div className="-mx-4 mb-8 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-            <div role="tablist" aria-label="Project categories" className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
-              {tabs.map((t) => {
-                const active = filter === t;
-                return (
-                  <button
-                    key={t}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => {
-                      setFilter(t);
-                      setExpanded(false);
-                    }}
-                    className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                      active ? "border-ink bg-ink text-bg" : "border-line bg-surface text-muted hover:border-line-strong hover:text-ink"
-                    }`}
-                  >
-                    {t}
-                    <span className={`font-mono text-[0.7rem] ${active ? "opacity-70" : "text-subtle"}`}>
-                      {t === ALL ? PROJECTS.length : counts[t]}
-                    </span>
-                  </button>
-                );
-              })}
+        {FLAGSHIP.length > 0 && (
+          <div className="mb-16">
+            <Reveal>
+              <TierLabel index="01" note="Live, with demos you can open">
+                Flagship work
+              </TierLabel>
+            </Reveal>
+            <div className="space-y-8">
+              {FLAGSHIP.map((p, i) => (
+                <FlagshipProject key={p.id} project={p} index={i} reverse={i % 2 === 1} />
+              ))}
             </div>
           </div>
-        </Reveal>
+        )}
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((p, i) => (
-            <Reveal key={p.id} delay={(i % 3) * 0.06} className="h-full">
-              <ProjectCard project={p} index={PROJECTS.indexOf(p)} onOpen={setOpen} />
+        {CASES.length > 0 && (
+          <div className="mb-16">
+            <Reveal>
+              <TierLabel index="02" note="Problem, workflow and results for each">
+                Case studies
+              </TierLabel>
             </Reveal>
-          ))}
-        </div>
-
-        {hidden > 0 && (
-          <div className="mt-10 flex justify-center">
-            <button type="button" onClick={() => setExpanded(true)} className="btn btn-ghost">
-              Show all {filtered.length} projects <ChevronDown size={17} aria-hidden />
-            </button>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {CASES.map((p, i) => (
+                <motion.div
+                  key={p.id}
+                  initial={{ opacity: 0, y: 36 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.6, delay: (i % 2) * 0.08, ease: easePremium }}
+                  className="h-full"
+                >
+                  <ProjectCard project={p} index={FLAGSHIP.length + i} />
+                </motion.div>
+              ))}
+            </div>
           </div>
         )}
-      </div>
 
-      <Modal open={Boolean(open)} onClose={close} title={open?.title ?? ""} size="lg">
-        {open && <CaseStudy project={open} />}
-      </Modal>
+        {ARCHIVE.length > 0 && (
+          <Reveal>
+            <TierLabel index="03" note="More projects, in brief">
+              Also built
+            </TierLabel>
+            <ul className="overflow-hidden rounded-2xl border border-line bg-surface">
+              {ARCHIVE.map((p) => (
+                <ArchiveRow key={p.id} project={p} />
+              ))}
+            </ul>
+          </Reveal>
+        )}
+      </div>
     </ArchSection>
   );
 }
