@@ -19,7 +19,11 @@ concurrency:
 jobs:
   backend:
     name: Backend tests (Python 3.12.10, PostgreSQL 16)
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: setup-python only ships 3.12.10 for Ubuntu 20.04–24.04, and
+    # ubuntu-latest is now 26.04. Moving to a newer image means bumping the pinned Python
+    # (here, .python-version, backend/.python-version, the Dockerfile and Render) to a 3.12.x
+    # release built for that image.
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16
