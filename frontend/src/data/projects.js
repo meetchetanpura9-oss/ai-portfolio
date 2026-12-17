@@ -110,6 +110,18 @@ export const PROJECTS = [
         what: "Drafts AI-personalised messages and schedules them across Email, WhatsApp, Telegram, VK and LinkedIn, with 5-day follow-ups and a CRM CSV export.",
       },
     },
+    decisions: [
+      {
+        title: "Qualify leads with an LLM, not keyword rules",
+        why: "Around 80% of scraped companies are retail shops, logistics firms or blogs. Telling an importer from a shop means reading what the website says the company does, which keyword filters get wrong.",
+        tradeoff: "Every lead costs an API call and some time, and an LLM's judgement can vary, so it outputs a 0–100 score a person can sort and review rather than a hard yes or no.",
+      },
+      {
+        title: "SQLite as the data store",
+        why: "It is a single-user tool deployed on Streamlit, so a file-based database needs no server, no setup and no running cost.",
+        tradeoff: "It is not built for many people writing at once; a multi-user version would move to PostgreSQL.",
+      },
+    ],
     shortTitle: "B2B Lead Engine",
     tagline: "Finds real importers, scores every lead with AI and runs the outreach for tile exporters.",
     tier: "flagship",
@@ -286,6 +298,23 @@ export const PROJECTS = [
         tools: ["PostgreSQL", "Prisma"],
       },
     },
+    decisions: [
+      {
+        title: "Store money as integer paise",
+        why: "Floating-point numbers cannot hold values like 0.1 exactly, so sums and GST drift by fractions of a rupee. Whole paise keep every total exact.",
+        tradeoff: "Every form and report has to convert between rupees and paise, so that logic lives in one shared place used by both the web app and the API.",
+      },
+      {
+        title: "Isolate companies in the database with row-level security",
+        why: "Built multi-tenant from day one: PostgreSQL itself refuses rows from another organisation, so one forgotten filter in a query cannot leak another company's data.",
+        tradeoff: "Every request must set the organisation context first, and the security policies have to be written and tested alongside each new table.",
+      },
+      {
+        title: "One role map shared by the API and the web app",
+        why: "The screens and the server cannot disagree about who may approve, see or edit something. The API still enforces it; the web app only uses it to show the right buttons.",
+        tradeoff: "The two apps share code, so a role change has to be released to both together.",
+      },
+    ],
     shortTitle: "Accounting Management System",
     tagline: "Expenses, purchase approvals, partner capital and the books in one system, running in production.",
     tier: "flagship",
@@ -473,35 +502,7 @@ export const PROJECTS = [
  */
 const DRAFT_DECISIONS = import.meta.env.DEV
   ? {
-      "b2b-lead-intelligence": [
-        {
-          title: "Qualify leads with an LLM, not keyword rules",
-          why: "Around 80% of scraped companies are retail shops, logistics firms or blogs. Telling an importer from a shop means reading what the website says the company does, which keyword filters get wrong.",
-          tradeoff: "Every lead costs an API call and some time, and an LLM's judgement can vary, so it outputs a 0–100 score a person can sort and review rather than a hard yes or no.",
-        },
-        {
-          title: "SQLite as the data store",
-          why: "It is a single-user tool deployed on Streamlit, so a file-based database needs no server, no setup and no running cost.",
-          tradeoff: "It is not built for many people writing at once; a multi-user version would move to PostgreSQL.",
-        },
-      ],
-      "accounting-management": [
-        {
-          title: "Store money as integer paise",
-          why: "Floating-point numbers cannot hold values like 0.1 exactly, so sums and GST drift by fractions of a rupee. Whole paise keep every total exact.",
-          tradeoff: "Every form and report has to convert between rupees and paise, so that logic lives in one shared place used by both the web app and the API.",
-        },
-        {
-          title: "Isolate companies in the database with row-level security",
-          why: "Built multi-tenant from day one: PostgreSQL itself refuses rows from another organisation, so one forgotten filter in a query cannot leak another company's data.",
-          tradeoff: "Every request must set the organisation context first, and the security policies have to be written and tested alongside each new table.",
-        },
-        {
-          title: "One role map shared by the API and the web app",
-          why: "The screens and the server cannot disagree about who may approve, see or edit something. The API still enforces it; the web app only uses it to show the right buttons.",
-          tradeoff: "The two apps share code, so a role change has to be released to both together.",
-        },
-      ],
+      // "project-id": [{ title, why, tradeoff }],
     }
   : {};
 
