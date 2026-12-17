@@ -6,6 +6,28 @@ export function navigate(href) {
   window.scrollTo(0, 0);
 }
 
+const RETURN_KEY = "portfolio:return-to";
+
+/** Call before leaving the home page for a project page, so coming back lands on that section. */
+export function rememberReturnSection(id) {
+  try {
+    sessionStorage.setItem(RETURN_KEY, id);
+  } catch {
+    /* storage blocked: the visitor just lands at the top */
+  }
+}
+
+/** Reads and clears the section to return to (null when there is none). */
+export function takeReturnSection() {
+  try {
+    const id = sessionStorage.getItem(RETURN_KEY);
+    sessionStorage.removeItem(RETURN_KEY);
+    return id;
+  } catch {
+    return null;
+  }
+}
+
 /** Sets <title> and the meta description while a page is shown. */
 export function usePageMeta(title, description) {
   useEffect(() => {

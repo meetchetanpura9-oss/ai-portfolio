@@ -254,6 +254,51 @@
   }
 }
 
+/* ---------- Project cards: light that orbits the border on hover ---------- */
+@property --pc-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes pc-orbit {
+  to { --pc-angle: 360deg; }
+}
+.project-card {
+  position: relative;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
+  will-change: transform;
+}
+.project-card:hover,
+.project-card:focus-within {
+  border-color: color-mix(in srgb, var(--tone) 30%, var(--line));
+  box-shadow: 0 2px 4px rgb(11 21 48 / 0.05), 0 24px 48px -20px color-mix(in srgb, var(--tone) 45%, transparent);
+}
+.project-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--pc-angle), transparent 0 60%, var(--tone) 78%, var(--brand-cyan) 88%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  animation: pc-orbit 3.2s linear infinite paused;
+  pointer-events: none;
+}
+.project-card:hover::before,
+.project-card:focus-within::before {
+  opacity: 1;
+  animation-play-state: running;
+}
+
 @keyframes orbit-spin {
   to { transform: rotate(360deg); }
 }

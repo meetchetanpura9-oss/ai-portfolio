@@ -22,6 +22,7 @@ const NewsletterConfirm = lazy(() => import("./components/newsletter/NewsletterC
 const NewsletterUnsubscribe = lazy(() => import("./components/newsletter/NewsletterUnsubscribe"));
 const CaseStudiesIndex = lazy(() => import("./components/caseStudies/CaseStudiesIndex"));
 const CaseStudyDetail = lazy(() => import("./components/caseStudies/CaseStudyDetail"));
+const ProjectPage = lazy(() => import("./components/projects/ProjectPage"));
 
 const PageFallback = (
   <div className="flex min-h-screen items-center justify-center bg-bg">
@@ -133,11 +134,13 @@ function App() {
 
   const path = route.replace(/\/+$/, "") || "/";
   const caseStudySlug = path.match(/^\/case-studies\/([^/]+)$/)?.[1];
+  const projectId = path.match(/^\/projects\/([^/.]+)$/)?.[1];
   const page =
     path === "/newsletter/confirm" ? <NewsletterConfirm /> :
     path === "/newsletter/unsubscribe" ? <NewsletterUnsubscribe /> :
     path === "/case-studies" ? <CaseStudiesIndex /> :
     caseStudySlug ? <CaseStudyDetail key={caseStudySlug} slug={decodeURIComponent(caseStudySlug)} /> :
+    projectId ? <ProjectPage key={projectId} id={decodeURIComponent(projectId)} /> :
     null;
   if (page) {
     return (
